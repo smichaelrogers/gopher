@@ -1,8 +1,0 @@
-[Event "Gopher Elo Match"]
-[Round "1"]
-[White "Gopher"]
-[Black "stockfish"]
-[Result "1-0"]
-
-1. d2d4 g8f6 2. g1f3 c7c6 3. c1f4 d8b6 4. b1d2 f6h5 5. f4e3 d7d5 6. a1b1 h5f6 7. g2g3 g7g6 8. c2c4 a7a5 9. f1g2 f8g7 10. c4c5 b6a7 11. e1g1 c8f5 12. b1c1 b8d7 13. h2h3 a5a4 14. g3g4 f5e4 15. g4g5 f6g8 16. d2e4 d5e4 17. f3d2 a7a6 18. g2e4 f7f5 19. e4d3 a6a7 20. b2b3 h7h6 21. h3h4 a7b8 22. f2f4 h6g5 23. h4g5 e7e6 24. d2c4 b7b5 25. c4d6 e8e7 26. e3f2 d7f6 27. g5f6 g8f6 28. e2e4 f5e4 29. d3c2 h8h3 30. d1e2 a4b3 31. a2b3 b8h8 32. c2e4 g7h6 33. f2e1 f6e4 34. e2e4 a8a2 35. c1d1 a2h2 36. f1f3 h2h1 37. g1f2 h1h2 38. f2e3 h8f6 39. d1a1 b5b4 40. a1a7 e7d8 41. d6f7 f6f7 42. a7f7 h3f3 43. e3f3 g6g5 44. e4e6 h2h3 45. e6h3 g5g4 46. h3g4 h6f8 47. g4d7 1-0
-
