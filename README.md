@@ -1,6 +1,8 @@
-# Gopher Chess Engine
+# gopher
 
-A clean, readable, array-based chess engine written in pure Go (zero external dependencies). Designed for clarity, maintainability, rich search telemetry, and future portability to HTTP APIs or WebAssembly (WASM).
+A minimalistic chess engine written in pure Go (zero external dependencies). Designed for clarity, maintainability, rich search telemetry, and future portability to APIs and wasm. 
+
+Fast, low resource usage, easily extensible. Built for exploring search space enhancements, engine design, and performance.
 
 ## Features
 
