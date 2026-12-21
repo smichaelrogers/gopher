@@ -53,7 +53,8 @@ During play, type UCI moves (`e2e4`, `g1f3`, `e7e8q`) or commands: `depth <N>`, 
 
 ### 3. Measure Elo Against Stockfish
 ```bash
-./gopher elo -stockfish /path/to/stockfish -games 20 -depth 5 -threads 2 -opp-elo 1350 -pgn match.pgn
+# replace /usr/bin/stockfish with stockfish path
+./gopher elo -stockfish /usr/bin/stockfish -games 20 -depth 5 -threads 2 -opp-elo 1350 -pgn match.pgn
 ```
 
 ### 4. Run Perft Benchmark

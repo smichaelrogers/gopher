@@ -25,7 +25,7 @@ type PlayConfig struct {
 	UseUnicode bool        // Render Unicode chess glyphs instead of ASCII letters
 }
 
-// RunPlay starts an interactive terminal chess game against Gopher.
+// RunPlay starts an interactive terminal chess game against gopher.
 func RunPlay(cfg PlayConfig, in io.Reader, out io.Writer) error {
 	if cfg.Depth < 1 {
 		cfg.Depth = 4
@@ -43,7 +43,7 @@ func RunPlay(cfg PlayConfig, in io.Reader, out io.Writer) error {
 
 	scanner := bufio.NewScanner(in)
 
-	fmt.Fprintf(out, "\nWelcome to Gopher Chess!\n")
+	fmt.Fprintf(out, "\ngopher\n")
 	fmt.Fprintf(out, "You are playing %s | Difficulty depth: %d | Threads: %d | Stats: %v\n",
 		cfg.HumanColor, cfg.Depth, cfg.Threads, cfg.ShowStats)
 	fmt.Fprintf(out, "Enter moves in UCI format (e.g. e2e4, e7e8q) or type 'help' for commands.\n\n")
@@ -58,12 +58,12 @@ func RunPlay(cfg PlayConfig, in io.Reader, out io.Writer) error {
 			return nil
 		}
 		if status.InCheck {
-			fmt.Fprintf(out, "Check!\n")
+			fmt.Fprintf(out, "Check\n")
 		}
 
 		// Engine's turn.
 		if pos.SideToMove != cfg.HumanColor {
-			fmt.Fprintf(out, "\nGopher is thinking (depth %d, %d thread(s))...\n", cfg.Depth, eng.Threads())
+			fmt.Fprintf(out, "\ngopher is thinking (depth %d, %d thread(s))...\n", cfg.Depth, eng.Threads())
 			res := eng.Search(context.Background(), search.Limits{
 				MaxDepth: cfg.Depth,
 				Threads:  eng.Threads(),
@@ -79,7 +79,7 @@ func RunPlay(cfg PlayConfig, in io.Reader, out io.Writer) error {
 			if res.IsMate {
 				scoreStr = fmt.Sprintf("mate in %d", res.MateIn)
 			}
-			fmt.Fprintf(out, "Gopher plays: %s (eval: %s, %d nodes, %d nps, %d ms)\n\n",
+			fmt.Fprintf(out, "gopher plays: %s (eval: %s, %d nodes, %d nps, %d ms)\n\n",
 				res.MoveUCI, scoreStr, res.Stats.TotalNodes, res.Stats.NPS, res.Stats.DurationMs)
 
 			if cfg.ShowStats {
@@ -103,7 +103,7 @@ func RunPlay(cfg PlayConfig, in io.Reader, out io.Writer) error {
 
 		switch cmd {
 		case "quit", "exit", "q":
-			fmt.Fprintln(out, "Thanks for playing!")
+			fmt.Fprintln(out, "Thanks for playing")
 			return nil
 
 		case "help", "h", "?":

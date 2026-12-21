@@ -35,13 +35,13 @@ func TestRunPlayInteractiveCommands(t *testing.T) {
 
 	got := out.String()
 	for _, want := range []string{
-		"Welcome to Gopher Chess!",
+		"gopher",
 		"Legal moves (20):",
 		"Difficulty depth set to 2.",
-		"Gopher plays:",
-		"Gopher Search Statistics",
+		"gopher plays:",
+		"gopher Search Statistics",
 		"Undid last turn.",
-		"Thanks for playing!",
+		"Thanks for playing",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("expected play output to contain %q, got:\n%s", want, got)
