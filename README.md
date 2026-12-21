@@ -34,7 +34,8 @@ A clean, readable, array-based chess engine written in pure Go (zero external de
 ## Quick Start
 
 ```bash
-cd ~/Workspace/gopher
+git clone git@github.com:smichaelrogers/gopher.git
+cd gopher
 go build -o gopher ./cmd/gopher
 ```
 
