@@ -151,7 +151,7 @@ export function BoardPanel({
     <div className="flex items-stretch gap-2.5 w-full max-w-[600px] mx-auto select-none">
       {/* Vertical Evaluation Bar */}
       <div
-        className="relative w-7 shrink-0 rounded-md overflow-hidden border border-[var(--border-hairline)] bg-[#23262c] flex flex-col justify-end"
+        className="relative w-7 shrink-0 rounded-md overflow-hidden border border-[var(--border-hairline)] bg-[#1c2026] flex flex-col justify-end"
         role="meter"
         aria-label="Stockfish position evaluation"
         aria-valuemin={0}
@@ -161,7 +161,7 @@ export function BoardPanel({
         title={`Position Evaluation: ${evalText}`}
       >
         <div
-          className="w-full bg-[#f4f3ef] transition-[height] duration-500 ease-out"
+          className="w-full bg-[#e4e6eb] transition-[height] duration-500 ease-out"
           style={{
             height: `${orientation === "w" ? whitePct : 100 - whitePct}%`,
             order: orientation === "w" ? 2 : 0,
@@ -261,9 +261,8 @@ export function BoardPanel({
                   {colIdx === 0 && (
                     <span
                       aria-hidden="true"
-                      className={`absolute top-0.5 left-1 font-mono text-[10px] font-semibold leading-none pointer-events-none ${
-                        isLight ? "text-[#5f7460]" : "text-[#f0eee6]"
-                      }`}
+                      style={{ color: isLight ? "var(--board-coord-light)" : "var(--board-coord-dark)" }}
+                      className="absolute top-0.5 left-1 font-mono text-[10px] font-semibold leading-none pointer-events-none"
                     >
                       {rank}
                     </span>
@@ -271,9 +270,8 @@ export function BoardPanel({
                   {rowIdx === 7 && (
                     <span
                       aria-hidden="true"
-                      className={`absolute bottom-0.5 right-1 font-mono text-[10px] font-semibold leading-none pointer-events-none ${
-                        isLight ? "text-[#5f7460]" : "text-[#f0eee6]"
-                      }`}
+                      style={{ color: isLight ? "var(--board-coord-light)" : "var(--board-coord-dark)" }}
+                      className="absolute bottom-0.5 right-1 font-mono text-[10px] font-semibold leading-none pointer-events-none"
                     >
                       {file}
                     </span>
@@ -301,13 +299,15 @@ export function BoardPanel({
                   {isLegalTarget && !isCaptureTarget && (
                     <span
                       aria-hidden="true"
-                      className="absolute z-20 w-[28%] h-[28%] rounded-full bg-black/22 pointer-events-none"
+                      style={{ backgroundColor: "var(--board-dot)" }}
+                      className="absolute z-20 w-[28%] h-[28%] rounded-full pointer-events-none"
                     />
                   )}
                   {isLegalTarget && isCaptureTarget && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-[6%] z-20 rounded-full border-[5px] border-black/22 pointer-events-none"
+                      style={{ borderColor: "var(--board-dot)" }}
+                      className="absolute inset-[6%] z-20 rounded-full border-[5px] pointer-events-none"
                     />
                   )}
 

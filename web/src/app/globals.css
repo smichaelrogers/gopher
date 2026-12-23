@@ -32,11 +32,33 @@
   --text-muted: var(--text-muted-light);
   --accent: var(--accent-light);
 
-  --board-light: #f0eee6;
-  --board-dark: #7d947e;
-  --board-last-light: #e7dfa2;
-  --board-last-dark: #b6b963;
-  --board-select: rgba(43, 108, 176, 0.36);
+  --board-light-light: #eeede8;
+  --board-dark-light: #b8c1cb;
+  --board-last-light-light: #d7e4f5;
+  --board-last-dark-light: #9ab6da;
+  --board-coord-light-light: #56606d;
+  --board-coord-dark-light: #f8f9fa;
+  --board-dot-light: rgba(22, 24, 28, 0.24);
+  --piece-black-stroke-light: #111317;
+
+  --board-light-dark: #586270;
+  --board-dark-dark: #333b47;
+  --board-last-light-dark: #4f6b8e;
+  --board-last-dark-dark: #375070;
+  --board-coord-light-dark: #d1d8e0;
+  --board-coord-dark-dark: #94a0b2;
+  --board-dot-dark: rgba(255, 255, 255, 0.28);
+  --piece-black-stroke-dark: #8c99ad;
+
+  --board-light: var(--board-light-light);
+  --board-dark: var(--board-dark-light);
+  --board-last-light: var(--board-last-light-light);
+  --board-last-dark: var(--board-last-dark-light);
+  --board-coord-light: var(--board-coord-light-light);
+  --board-coord-dark: var(--board-coord-dark-light);
+  --board-dot: var(--board-dot-light);
+  --piece-black-stroke: var(--piece-black-stroke-light);
+  --board-select: rgba(59, 130, 246, 0.38);
 
   accent-color: var(--accent);
 }
@@ -50,6 +72,14 @@
     --text-primary: var(--text-primary-dark);
     --text-muted: var(--text-muted-dark);
     --accent: var(--accent-dark);
+    --board-light: var(--board-light-dark);
+    --board-dark: var(--board-dark-dark);
+    --board-last-light: var(--board-last-light-dark);
+    --board-last-dark: var(--board-last-dark-dark);
+    --board-coord-light: var(--board-coord-light-dark);
+    --board-coord-dark: var(--board-coord-dark-dark);
+    --board-dot: var(--board-dot-dark);
+    --piece-black-stroke: var(--piece-black-stroke-dark);
   }
 }
 
@@ -62,6 +92,14 @@
   --text-primary: var(--text-primary-light);
   --text-muted: var(--text-muted-light);
   --accent: var(--accent-light);
+  --board-light: var(--board-light-light);
+  --board-dark: var(--board-dark-light);
+  --board-last-light: var(--board-last-light-light);
+  --board-last-dark: var(--board-last-dark-light);
+  --board-coord-light: var(--board-coord-light-light);
+  --board-coord-dark: var(--board-coord-dark-light);
+  --board-dot: var(--board-dot-light);
+  --piece-black-stroke: var(--piece-black-stroke-light);
 }
 
 :root[data-theme="dark"] {
@@ -73,6 +111,14 @@
   --text-primary: var(--text-primary-dark);
   --text-muted: var(--text-muted-dark);
   --accent: var(--accent-dark);
+  --board-light: var(--board-light-dark);
+  --board-dark: var(--board-dark-dark);
+  --board-last-light: var(--board-last-light-dark);
+  --board-last-dark: var(--board-last-dark-dark);
+  --board-coord-light: var(--board-coord-light-dark);
+  --board-coord-dark: var(--board-coord-dark-dark);
+  --board-dot: var(--board-dot-dark);
+  --piece-black-stroke: var(--piece-black-stroke-dark);
 }
 
 @supports (color: light-dark(white, black)) {
@@ -84,6 +130,14 @@
     --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
     --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
     --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --board-light: light-dark(var(--board-light-light), var(--board-light-dark));
+    --board-dark: light-dark(var(--board-dark-light), var(--board-dark-dark));
+    --board-last-light: light-dark(var(--board-last-light-light), var(--board-last-light-dark));
+    --board-last-dark: light-dark(var(--board-last-dark-light), var(--board-last-dark-dark));
+    --board-coord-light: light-dark(var(--board-coord-light-light), var(--board-coord-light-dark));
+    --board-coord-dark: light-dark(var(--board-coord-dark-light), var(--board-coord-dark-dark));
+    --board-dot: light-dark(var(--board-dot-light), var(--board-dot-dark));
+    --piece-black-stroke: light-dark(var(--piece-black-stroke-light), var(--piece-black-stroke-dark));
   }
 }
 

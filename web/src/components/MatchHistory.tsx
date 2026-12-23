@@ -38,12 +38,14 @@ export function MatchHistory({
   onToggleBestMoveArrow,
   onSelectPly,
 }: MatchHistoryProps) {
-  const listEndRef = useRef<HTMLDivElement | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Auto-scroll when viewing the live latest move.
+  // Scroll only inside the move-history box (never scrolling the outer page viewport)
+  // when viewing the live latest move.
   useEffect(() => {
-    if (currentPly === history.length && listEndRef.current) {
-      listEndRef.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const el = scrollContainerRef.current;
+    if (currentPly === history.length && el) {
+      el.scrollTop = el.scrollHeight;
     }
   }, [history.length, currentPly]);
 
@@ -310,7 +312,10 @@ export function MatchHistory({
       )}
 
       {/* Scrollable Move Table */}
-      <div className="flex-1 min-h-[170px] max-h-[260px] overflow-y-auto thin-scroll px-2 py-2">
+      <div
+        ref={scrollContainerRef}
+        className="flex-1 min-h-[170px] max-h-[260px] overflow-y-auto thin-scroll px-2 py-2"
+      >
         {rows.length === 0 ? (
           <div className="h-full flex items-center justify-center text-xs text-[var(--text-muted)] py-8">
             No moves played yet.
@@ -360,7 +365,6 @@ export function MatchHistory({
             </tbody>
           </table>
         )}
-        <div ref={listEndRef} />
       </div>
 
       {/* Traversal Controls */}

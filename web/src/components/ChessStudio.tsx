@@ -69,6 +69,18 @@ export function ChessStudio() {
   const [maxHardwareThreads, setMaxHardwareThreads] = useState(4);
   const [stockfishMultiThreaded, setStockfishMultiThreaded] = useState(false);
   const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
+  const [systemDark, setSystemDark] = useState(false);
+
+  // Track OS color scheme changes so the toggle button always reflects the active theme.
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    setSystemDark(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  const isDarkActive = theme === "dark" || (theme === "system" && systemDark);
 
   // Mutable refs for Web Worker pools & cancellation guards.
   const gopherRef = useRef<GopherWasmPool | null>(null);
@@ -644,14 +656,12 @@ export function ChessStudio() {
             </span>
             <button
               type="button"
-              onClick={() =>
-                setTheme((t) => (t === "dark" ? "light" : t === "light" ? "dark" : "dark"))
-              }
+              onClick={() => setTheme(isDarkActive ? "light" : "dark")}
               aria-label="Toggle color theme"
               title="Toggle light / dark theme"
               className="p-2 rounded-lg border border-[var(--border-hairline)] hover:bg-[var(--surface-subtle)] text-[var(--text-primary)] cursor-pointer"
             >
-              {theme === "dark" ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              {isDarkActive ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
           </div>
         </div>
