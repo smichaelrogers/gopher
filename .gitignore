@@ -12,9 +12,9 @@ web/out/
 web/.vercel/
 *.tsbuildinfo
 
-# Generated WASM & engine worker artifacts (built via scripts/build-wasm.sh & sync)
-web/public/wasm/gopher.wasm
-web/public/wasm/wasm_exec.js
+# Stockfish WASM files are synced automatically on install/build via web/scripts/sync-stockfish.mjs.
+# Note: web/public/wasm/gopher.wasm and wasm_exec.js are committed so Vercel (/web root)
+# can deploy without needing Go installed in the build container.
 web/public/stockfish/
 
 # OS / Editor

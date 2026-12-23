@@ -3,12 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/sync-stockfish.mjs && next dev",
+    "build": "node scripts/sync-stockfish.mjs && next build",
     "start": "next start",
     "lint": "next lint",
+    "postinstall": "node scripts/sync-stockfish.mjs",
     "build:wasm": "bash ../scripts/build-wasm.sh",
-    "sync:stockfish": "bash ../scripts/sync-stockfish.sh",
+    "sync:stockfish": "node scripts/sync-stockfish.mjs",
     "prepare:engines": "pnpm run build:wasm && pnpm run sync:stockfish"
   },
   "dependencies": {
