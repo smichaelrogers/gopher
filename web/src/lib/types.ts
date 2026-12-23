@@ -147,8 +147,8 @@ export interface EngineSettings {
   mode: GameMode;
   humanSide: Side;
   // Gopher controls
-  gopherDepth: number; // 1..11
-  gopherBlackDepth: number; // Used in Gopher vs Gopher mode
+  gopherDepth: number; // 1..24
+  gopherBlackDepth: number; // Used in Gopher vs Gopher mode (1..24)
   gopherThreads: number; // 1..maxHardwareConcurrency
   // Stockfish opponent controls
   stockfishElo: number; // 1320..3190 (3200 = Full Strength)

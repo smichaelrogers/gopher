@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Activity, Cpu, GitBranch, Info, Layers, Scissors } from "lucide-react";
+import { Activity, Cpu, GitBranch, Info, Layers, Scissors, X } from "lucide-react";
 import type { DepthStats, SearchResult } from "@/lib/types";
 
 interface SearchTelemetryProps {
@@ -600,10 +600,21 @@ function MiniKV({ label, value, hint }: { label: string; value: string; hint?: s
 }
 
 function EducationalNote({ children }: { children: React.ReactNode }) {
+  const [dismissed, setDismissed] = useState(false);
+  if (dismissed) return null;
   return (
     <div className="flex items-start gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/50 px-3 py-2.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
       <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent)]" />
-      <p>{children}</p>
+      <p className="flex-1">{children}</p>
+      <button
+        type="button"
+        onClick={() => setDismissed(true)}
+        aria-label="Dismiss note"
+        title="Dismiss note"
+        className="p-0.5 rounded hover:bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+      >
+        <X className="w-3 h-3" />
+      </button>
     </div>
   );
 }

@@ -633,6 +633,14 @@ export function ChessStudio() {
     settings.mode === "human-vs-gopher" &&
     liveChess.turn() === settings.humanSide;
 
+  const observedSingleThreadNps = useMemo(() => {
+    const s = latestGopherResult?.stats;
+    if (!s || s.duration_ms < 20 || s.nps <= 0) return undefined;
+    const threads = Math.max(1, s.threads);
+    const speedup = 1 + (threads - 1) * 0.58;
+    return s.nps / speedup;
+  }, [latestGopherResult]);
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Minimalist Top Header */}
@@ -672,6 +680,8 @@ export function ChessStudio() {
         <ControlBar
           settings={settings}
           onChange={handleSettingsChange}
+          currentFen={liveFen}
+          observedSingleThreadNps={observedSingleThreadNps}
           maxHardwareThreads={maxHardwareThreads}
           stockfishMultiThreaded={stockfishMultiThreaded}
           isSearching={isSearching}

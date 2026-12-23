@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import {
+  Clock,
   Cpu,
   FlipVertical2,
   Minus,
@@ -13,11 +14,14 @@ import {
   Square,
   Undo2,
 } from "lucide-react";
+import { estimateGopherSearchTime } from "@/lib/search-estimate";
 import type { EngineSettings, GameMode, Side } from "@/lib/types";
 
 interface ControlBarProps {
   settings: EngineSettings;
   onChange: (patch: Partial<EngineSettings>) => void;
+  currentFen: string;
+  observedSingleThreadNps?: number;
   maxHardwareThreads: number;
   stockfishMultiThreaded: boolean;
   isSearching: boolean;
@@ -41,6 +45,8 @@ const MODES: { id: GameMode; label: string; short: string }[] = [
 export function ControlBar({
   settings,
   onChange,
+  currentFen,
+  observedSingleThreadNps,
   maxHardwareThreads,
   stockfishMultiThreaded,
   isSearching,
@@ -55,6 +61,41 @@ export function ControlBar({
   onFlipBoard,
 }: ControlBarProps) {
   const isEngineMatch = settings.mode !== "human-vs-gopher";
+
+  const gopherEst = useMemo(
+    () =>
+      estimateGopherSearchTime({
+        depth: settings.gopherDepth,
+        threads: settings.gopherThreads,
+        fen: currentFen,
+        observedSingleThreadNps,
+      }),
+    [settings.gopherDepth, settings.gopherThreads, currentFen, observedSingleThreadNps]
+  );
+
+  const gopherBlackEst = useMemo(
+    () =>
+      estimateGopherSearchTime({
+        depth: settings.gopherBlackDepth,
+        threads: settings.gopherThreads,
+        fen: currentFen,
+        observedSingleThreadNps,
+      }),
+    [settings.gopherBlackDepth, settings.gopherThreads, currentFen, observedSingleThreadNps]
+  );
+
+  const estColorClass = (severity: ReturnType<typeof estimateGopherSearchTime>["severity"]) => {
+    switch (severity) {
+      case "extreme":
+        return "text-red-600 dark:text-red-400";
+      case "slow":
+        return "text-orange-600 dark:text-orange-400";
+      case "moderate":
+        return "text-amber-600 dark:text-amber-400";
+      default:
+        return "text-[var(--text-muted)]";
+    }
+  };
 
   return (
     <section
@@ -191,7 +232,7 @@ export function ControlBar({
           </div>
         )}
 
-        {/* Gopher Depth */}
+        {/* Gopher Depth (1..24) */}
         <div className="space-y-1">
           <div className="flex items-center justify-between">
             <label
@@ -208,21 +249,23 @@ export function ControlBar({
             id="gopher-depth"
             type="range"
             min={1}
-            max={10}
+            max={24}
             value={settings.gopherDepth}
             onChange={(e) => onChange({ gopherDepth: Number(e.target.value) })}
             className="w-full cursor-pointer"
           />
-          <p className="text-[10px] text-[var(--text-muted)]">
-            {settings.gopherDepth <= 3
-              ? "Fast / Beginner"
-              : settings.gopherDepth <= 6
-                ? "Tactical / Club"
-                : "Deep Alpha-Beta + LMR"}
+          <p
+            className={`text-[10px] font-mono tabular-nums flex items-center gap-1 ${estColorClass(gopherEst.severity)}`}
+            title={`Estimated for ${gopherEst.phaseLabel} (${gopherEst.legalMoves} legal moves, b_eff ≈ ${gopherEst.estimatedBEff.toFixed(2)}, ${settings.gopherThreads}T)`}
+          >
+            <Clock className="w-3 h-3 shrink-0" />
+            <span className="truncate">
+              Est. {gopherEst.label} · {gopherEst.phaseLabel} ({gopherEst.legalMoves} moves)
+            </span>
           </p>
         </div>
 
-        {/* Second Gopher Depth in Self-Play */}
+        {/* Second Gopher Depth in Self-Play (1..24) */}
         {settings.mode === "gopher-vs-gopher" && (
           <div className="space-y-1">
             <div className="flex items-center justify-between">
@@ -240,13 +283,19 @@ export function ControlBar({
               id="gopher-black-depth"
               type="range"
               min={1}
-              max={10}
+              max={24}
               value={settings.gopherBlackDepth}
               onChange={(e) => onChange({ gopherBlackDepth: Number(e.target.value) })}
               className="w-full cursor-pointer"
             />
-            <p className="text-[10px] text-[var(--text-muted)]">
-              Compare different search depths head-to-head
+            <p
+              className={`text-[10px] font-mono tabular-nums flex items-center gap-1 ${estColorClass(gopherBlackEst.severity)}`}
+              title={`Estimated for ${gopherBlackEst.phaseLabel} (${gopherBlackEst.legalMoves} legal moves, b_eff ≈ ${gopherBlackEst.estimatedBEff.toFixed(2)}, ${settings.gopherThreads}T)`}
+            >
+              <Clock className="w-3 h-3 shrink-0" />
+              <span className="truncate">
+                Est. {gopherBlackEst.label} · {gopherBlackEst.phaseLabel}
+              </span>
             </p>
           </div>
         )}
