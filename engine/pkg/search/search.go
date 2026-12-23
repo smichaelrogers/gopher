@@ -62,6 +62,11 @@ type Limits struct {
 	// Single-threaded mode works seamlessly in WebAssembly (WASM) environments.
 	Threads int
 
+	// SearchMoves optionally restricts the search at root (ply 0) to this subset
+	// of legal moves. Used for UCI `go searchmoves` and multi-worker browser
+	// WebAssembly root-split parallelism.
+	SearchMoves []board.Move
+
 	// OnDepth is invoked by the main worker after each completed iterative
 	// deepening depth (ideal for streaming UCI `info` lines or API progress).
 	OnDepth func(stats.DepthStats)
@@ -104,13 +109,14 @@ func (s *Searcher) Clear() {
 // tables, PV tables, and counters local to each worker eliminates lock
 // contention during Lazy SMP parallel search.
 type worker struct {
-	id         int
-	pos        *board.Position
-	tt         *TranspositionTable
-	stop       *atomic.Bool
-	deadline   time.Time
-	hasTimeout bool
-	maxNodes   uint64
+	id          int
+	pos         *board.Position
+	tt          *TranspositionTable
+	stop        *atomic.Bool
+	deadline    time.Time
+	hasTimeout  bool
+	maxNodes    uint64
+	searchMoves []board.Move
 
 	// Triangular Principal Variation table: pvTable[ply][0..pvLen[ply]-1]
 	// stores the best line found starting at `ply`.
@@ -200,13 +206,14 @@ func (s *Searcher) Search(ctx context.Context, pos *board.Position, lim Limits) 
 	workers := make([]*worker, threads)
 	for i := 0; i < threads; i++ {
 		workers[i] = &worker{
-			id:         i,
-			pos:        pos.Clone(),
-			tt:         s.TT,
-			stop:       &stop,
-			deadline:   deadline,
-			hasTimeout: hasTimeout,
-			maxNodes:   lim.MaxNodes,
+			id:          i,
+			pos:         pos.Clone(),
+			tt:          s.TT,
+			stop:        &stop,
+			deadline:    deadline,
+			hasTimeout:  hasTimeout,
+			maxNodes:    lim.MaxNodes,
+			searchMoves: lim.SearchMoves,
 		}
 	}
 
@@ -249,7 +256,19 @@ func (s *Searcher) Search(ctx context.Context, pos *board.Position, lim Limits) 
 	// Pick a fallback legal move immediately in case time expires before depth 1 finishes.
 	var rootMoves board.MoveList
 	mainW.pos.GenerateLegal(&rootMoves)
-	if rootMoves.Count > 0 {
+	rootMoveCount := rootMoves.Count
+	if len(lim.SearchMoves) > 0 {
+		rootMoveCount = 0
+		for i := 0; i < rootMoves.Count; i++ {
+			if moveInSlice(rootMoves.Moves[i], lim.SearchMoves) {
+				if bestMove == board.NullMove {
+					bestMove = rootMoves.Moves[i]
+					bestPV = []string{bestMove.UCI()}
+				}
+				rootMoveCount++
+			}
+		}
+	} else if rootMoves.Count > 0 {
 		bestMove = rootMoves.Moves[0]
 		bestPV = []string{bestMove.UCI()}
 	}
@@ -346,8 +365,8 @@ func (s *Searcher) Search(ctx context.Context, pos *board.Position, lim Limits) 
 			lim.OnDepth(ds)
 		}
 
-		// Stop early if there is only one legal move and we've verified depth >= 2.
-		if rootMoves.Count == 1 && depth >= 2 {
+		// Stop early if there is only one legal move (or one restricted root move) and depth >= 2.
+		if rootMoveCount == 1 && depth >= 2 {
 			break
 		}
 		// Stop early if we already found a forced checkmate within our search depth.
@@ -570,6 +589,11 @@ func (w *worker) negamax(depth, ply, alpha, beta int, allowNull bool) int {
 	for i := 0; i < ml.Count; i++ {
 		m := pickBestMove(&ml, &scores, i)
 
+		// If root move restriction is active, skip non-selected root moves.
+		if ply == 0 && len(w.searchMoves) > 0 && !moveInSlice(m, w.searchMoves) {
+			continue
+		}
+
 		undo := w.pos.MakeMove(m)
 		if w.pos.IsSquareAttacked(w.pos.KingSq[us], them) {
 			w.pos.UnmakeMove(m, undo)
@@ -680,19 +704,22 @@ func (w *worker) negamax(depth, ply, alpha, beta int, allowNull bool) int {
 		return 0
 	}
 
-	// 5. Store the result in the Transposition Table.
-	flag := TTExact
-	if bestScore <= origAlpha {
-		flag = TTUpper
-	} else if bestScore >= beta {
-		flag = TTLower
-	}
-	stored, overwritten := w.tt.Store(w.pos.Hash, bestMove, scoreToTT(bestScore, ply), depth, flag)
-	if stored {
-		w.ttStores++
-	}
-	if overwritten {
-		w.ttOverwrites++
+	// 5. Store the result in the Transposition Table (skip root when SearchMoves
+	// restricts the root move set so partial root scores never pollute full searches).
+	if !(ply == 0 && len(w.searchMoves) > 0) {
+		flag := TTExact
+		if bestScore <= origAlpha {
+			flag = TTUpper
+		} else if bestScore >= beta {
+			flag = TTLower
+		}
+		stored, overwritten := w.tt.Store(w.pos.Hash, bestMove, scoreToTT(bestScore, ply), depth, flag)
+		if stored {
+			w.ttStores++
+		}
+		if overwritten {
+			w.ttOverwrites++
+		}
 	}
 
 	return bestScore
@@ -901,4 +928,13 @@ func maxInt(a, b int) int {
 		return a
 	}
 	return b
+}
+
+func moveInSlice(m board.Move, list []board.Move) bool {
+	for _, x := range list {
+		if x == m {
+			return true
+		}
+	}
+	return false
 }

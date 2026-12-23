@@ -1,4 +1,21 @@
+# Go binaries & match outputs
 /gopher
 /gopher.exe
+/engine/gopher
+/engine/gopher.exe
 *.pgn
-*.wasm
+
+# Next.js / Node
+web/node_modules/
+web/.next/
+web/out/
+web/.vercel/
+*.tsbuildinfo
+
+# Generated WASM & engine worker artifacts (built via scripts/build-wasm.sh & sync)
+web/public/wasm/gopher.wasm
+web/public/wasm/wasm_exec.js
+web/public/stockfish/
+
+# OS / Editor
+.DS_Store

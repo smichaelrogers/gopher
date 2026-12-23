@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Respect system light/dark preferences and allow optional manual override via data-theme */
+:root {
+  color-scheme: light dark;
+
+  --surface-canvas-light: #f8f8f6;
+  --surface-canvas-dark: #0e1013;
+  --surface-card-light: #ffffff;
+  --surface-card-dark: #15181d;
+  --surface-subtle-light: #f1f0ec;
+  --surface-subtle-dark: #1c2027;
+  --border-hairline-light: #e5e3dc;
+  --border-hairline-dark: #262b34;
+  --text-primary-light: #16181c;
+  --text-primary-dark: #f2f4f7;
+  --text-muted-light: #636973;
+  --text-muted-dark: #949ca8;
+  --accent-light: #2b6cb0;
+  --accent-dark: #63a4ff;
+
+  --surface-canvas: var(--surface-canvas-light);
+  --surface-card: var(--surface-card-light);
+  --surface-subtle: var(--surface-subtle-light);
+  --border-hairline: var(--border-hairline-light);
+  --text-primary: var(--text-primary-light);
+  --text-muted: var(--text-muted-light);
+  --accent: var(--accent-light);
+
+  --board-light: #f0eee6;
+  --board-dark: #7d947e;
+  --board-last-light: #e7dfa2;
+  --board-last-dark: #b6b963;
+  --board-select: rgba(43, 108, 176, 0.36);
+
+  accent-color: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface-canvas: var(--surface-canvas-dark);
+    --surface-card: var(--surface-card-dark);
+    --surface-subtle: var(--surface-subtle-dark);
+    --border-hairline: var(--border-hairline-dark);
+    --text-primary: var(--text-primary-dark);
+    --text-muted: var(--text-muted-dark);
+    --accent: var(--accent-dark);
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --surface-canvas: var(--surface-canvas-light);
+  --surface-card: var(--surface-card-light);
+  --surface-subtle: var(--surface-subtle-light);
+  --border-hairline: var(--border-hairline-light);
+  --text-primary: var(--text-primary-light);
+  --text-muted: var(--text-muted-light);
+  --accent: var(--accent-light);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-canvas: var(--surface-canvas-dark);
+  --surface-card: var(--surface-card-dark);
+  --surface-subtle: var(--surface-subtle-dark);
+  --border-hairline: var(--border-hairline-dark);
+  --text-primary: var(--text-primary-dark);
+  --text-muted: var(--text-muted-dark);
+  --accent: var(--accent-dark);
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --surface-canvas: light-dark(var(--surface-canvas-light), var(--surface-canvas-dark));
+    --surface-card: light-dark(var(--surface-card-light), var(--surface-card-dark));
+    --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+    --border-hairline: light-dark(var(--border-hairline-light), var(--border-hairline-dark));
+    --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+    --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+  }
+}
+
+html,
+body {
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Brand-consistent subtle scrollbar styling with legacy WebKit fallback */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-hairline) transparent;
+}
+
+@supports not (scrollbar-color: auto) {
+  .thin-scroll {
+    scrollbar-width: auto;
+  }
+  .thin-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .thin-scroll::-webkit-scrollbar-thumb {
+    background: var(--border-hairline);
+    border-radius: 999px;
+  }
+}
+
+/* Fallback range slider styling when accent-color is unsupported */
+@supports not (accent-color: #2b6cb0) {
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    background: var(--border-hairline);
+    border-radius: 999px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 14px;
+    width: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: -4px;
+  }
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+}

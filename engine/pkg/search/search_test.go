@@ -115,3 +115,24 @@ func TestSearchContextCancellation(t *testing.T) {
 		t.Fatal("expected a fallback or completed best move on cancellation")
 	}
 }
+
+func TestSearchMovesRestriction(t *testing.T) {
+	pos := board.NewStartPosition()
+	m1, err := pos.ParseMoveUCI("a2a3")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m2, err := pos.ParseMoveUCI("h2h3")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := NewSearcher(4)
+	res := s.Search(context.Background(), pos, Limits{
+		MaxDepth:    3,
+		Threads:     1,
+		SearchMoves: []board.Move{m1, m2},
+	})
+	if res.MoveUCI != "a2a3" && res.MoveUCI != "h2h3" {
+		t.Errorf("expected best move from SearchMoves {a2a3, h2h3}, got %s", res.MoveUCI)
+	}
+}

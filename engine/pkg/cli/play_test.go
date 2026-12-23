@@ -39,7 +39,7 @@ func TestRunPlayInteractiveCommands(t *testing.T) {
 		"Legal moves (20):",
 		"Difficulty depth set to 2.",
 		"gopher plays:",
-		"gopher Search Statistics",
+		"Search Statistics",
 		"Undid last turn.",
 		"Thanks for playing",
 	} {
