@@ -645,20 +645,15 @@ export function ChessStudio() {
     <div className="min-h-screen flex flex-col">
       {/* Minimalist Top Header */}
       <header className="border-b border-[var(--border-hairline)] bg-[var(--surface-card)]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-[var(--text-primary)] text-[var(--surface-card)] flex items-center justify-center font-mono text-sm font-bold shrink-0">
-              g
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-sm font-semibold tracking-tight truncate">
-                gopher <span className="font-normal text-[var(--text-muted)]">/ chess search observatory</span>
-              </h1>
-            </div>
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-4 h-12 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-sm font-semibold tracking-tight truncate">
+              gopher <span className="font-normal text-[var(--text-muted)]">/ chess search telemetry</span>
+            </h1>
           </div>
 
-          <div className="flex items-center gap-2.5 text-[11px] font-mono text-[var(--text-muted)]">
-            <span className="hidden md:inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
+          <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--text-muted)]">
+            <span className="hidden md:inline-flex items-center gap-1.5 px-2 py-1 rounded-[2px] bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
               <Terminal className="w-3 h-3" />
               Go WASM + Stockfish 19
             </span>
@@ -667,7 +662,7 @@ export function ChessStudio() {
               onClick={() => setTheme(isDarkActive ? "light" : "dark")}
               aria-label="Toggle color theme"
               title="Toggle light / dark theme"
-              className="p-2 rounded-lg border border-[var(--border-hairline)] hover:bg-[var(--surface-subtle)] text-[var(--text-primary)] cursor-pointer"
+              className="p-1.5 rounded-[2px] border border-[var(--border-hairline)] hover:bg-[var(--surface-subtle)] text-[var(--text-primary)] cursor-pointer"
             >
               {isDarkActive ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
@@ -676,7 +671,7 @@ export function ChessStudio() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-4">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-4 py-3 space-y-3">
         <ControlBar
           settings={settings}
           onChange={handleSettingsChange}
@@ -705,18 +700,18 @@ export function ChessStudio() {
         {engineError && (
           <div
             role="alert"
-            className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-700 dark:text-red-300"
+            className="rounded-none border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300"
           >
             {engineError}
           </div>
         )}
 
         {/* Primary 2-Column Studio Grid */}
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-start">
           {/* Left Column: Board + Player Headers */}
-          <div className="xl:col-span-6 space-y-2.5">
+          <div className="xl:col-span-6 space-y-1.5">
             {/* Top player nameplate */}
-            <div className="max-w-[600px] mx-auto flex items-center justify-between px-1 text-xs">
+            <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
                 <span
                   className={`w-2.5 h-2.5 rounded-full border border-[var(--border-hairline)] ${
@@ -755,7 +750,7 @@ export function ChessStudio() {
             />
 
             {/* Bottom player nameplate + Game status */}
-            <div className="max-w-[600px] mx-auto flex items-center justify-between px-1 text-xs">
+            <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
                 <span
                   className={`w-2.5 h-2.5 rounded-full border border-[var(--border-hairline)] ${
@@ -783,8 +778,8 @@ export function ChessStudio() {
             </div>
           </div>
 
-          {/* Right Column: Search Observatory + Match History */}
-          <aside className="xl:col-span-6 space-y-5">
+          {/* Right Column: Search Telemetry + Match History */}
+          <aside className="xl:col-span-6 space-y-3.5">
             <SearchTelemetry
               result={telemetryResult}
               liveDepths={liveDepths}

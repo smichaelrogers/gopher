@@ -81,24 +81,24 @@ export function SearchTelemetry({
 
   return (
     <section
-      aria-label="Gopher search algorithm observatory"
-      className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] flex flex-col overflow-hidden"
+      aria-label="Gopher search telemetry"
+      className="rounded-none border border-[var(--border-hairline)] bg-[var(--surface-card)] flex flex-col overflow-hidden"
     >
       {/* Header */}
       <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-              Search Observatory
+              Search Telemetry
             </h2>
             {isSearching && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-blue-500/15 text-blue-600 dark:text-blue-400">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono bg-blue-500/15 text-blue-600 dark:text-blue-400">
                 <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
                 Searching
               </span>
             )}
             {!isSearching && isViewingHistory && result && (
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-[var(--surface-subtle)] text-[var(--text-muted)]">
+              <span className="px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono bg-[var(--surface-subtle)] text-[var(--text-muted)]">
                 Historical Snapshot
               </span>
             )}
@@ -111,7 +111,7 @@ export function SearchTelemetry({
         <button
           type="button"
           onClick={onTogglePvArrows}
-          className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
+          className={`px-2.5 py-1 rounded-[2px] text-[11px] font-medium border transition-colors cursor-pointer ${
             showPvArrows
               ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--text-primary)]"
               : "border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -220,7 +220,7 @@ export function SearchTelemetry({
                 {/* Highlighted Best PV Line */}
                 {latestDepth && (
                   <div
-                    className="rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/60 p-3 space-y-2"
+                    className="rounded-none border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/60 p-3 space-y-2"
                     onMouseEnter={() => onHoverPv?.(latestDepth.pv)}
                     onMouseLeave={() => onHoverPv?.(null)}
                   >
@@ -236,7 +236,7 @@ export function SearchTelemetry({
                       {latestDepth.pv.map((mv, idx) => (
                         <span
                           key={`${mv}-${idx}`}
-                          className={`px-2 py-0.5 rounded border ${
+                          className={`px-2 py-0.5 rounded-[2px] border ${
                             idx === 0
                               ? "border-[var(--accent)] bg-[var(--accent)]/15 font-semibold text-[var(--text-primary)]"
                               : "border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--text-muted)]"
@@ -351,7 +351,7 @@ export function SearchTelemetry({
                           >
                             ply {p.ply}
                           </span>
-                          <div className="flex-1 h-4 rounded-sm bg-[var(--surface-subtle)] overflow-hidden flex">
+                          <div className="flex-1 h-4 rounded-none bg-[var(--surface-subtle)] overflow-hidden flex">
                             {p.search > 0 && (
                               <div
                                 style={{ width: `${Math.max(1, sPct)}%` }}
@@ -397,13 +397,13 @@ export function SearchTelemetry({
                         return (
                           <div
                             key={idx}
-                            className="rounded-md border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/50 px-2.5 py-1.5"
+                            className="rounded-none border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/50 px-2.5 py-1.5"
                           >
                             <div className="flex items-center justify-between font-mono text-[11px]">
                               <span className="text-[var(--text-muted)]">W{idx}</span>
                               <span className="font-semibold tabular-nums">{formatCompact(wn)}</span>
                             </div>
-                            <div className="mt-1 h-1.5 rounded-full bg-[var(--border-hairline)] overflow-hidden">
+                            <div className="mt-1 h-1.5 rounded-none bg-[var(--border-hairline)] overflow-hidden">
                               <div
                                 style={{ width: `${share}%` }}
                                 className="h-full bg-[var(--accent)]"
@@ -432,7 +432,7 @@ export function SearchTelemetry({
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Move Ordering & Alpha-Beta */}
-                  <div className="rounded-lg border border-[var(--border-hairline)] p-3 space-y-2.5">
+                  <div className="rounded-none border border-[var(--border-hairline)] p-3 space-y-2.5">
                     <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                       Alpha-Beta &amp; Move Ordering
                     </h3>
@@ -450,7 +450,7 @@ export function SearchTelemetry({
                   </div>
 
                   {/* Transposition Table */}
-                  <div className="rounded-lg border border-[var(--border-hairline)] p-3 space-y-2.5">
+                  <div className="rounded-none border border-[var(--border-hairline)] p-3 space-y-2.5">
                     <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                       Transposition Table (Zobrist)
                     </h3>
@@ -470,7 +470,7 @@ export function SearchTelemetry({
                 </div>
 
                 {/* Modern Speculative Pruning Counters */}
-                <div className="rounded-lg border border-[var(--border-hairline)] p-3 space-y-2.5">
+                <div className="rounded-none border border-[var(--border-hairline)] p-3 space-y-2.5">
                   <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     Speculative Pruning &amp; Reductions
                   </h3>
@@ -578,10 +578,10 @@ function BarStat({
         <span className="text-xs text-[var(--text-primary)]">{label}</span>
         <span className="font-mono text-xs font-semibold tabular-nums">{value}</span>
       </div>
-      <div className="h-2 rounded-full bg-[var(--surface-subtle)] overflow-hidden">
+      <div className="h-2 rounded-none bg-[var(--surface-subtle)] overflow-hidden">
         <div
           style={{ width: `${Math.min(100, Math.max(0, pct))}%`, backgroundColor: color }}
-          className="h-full rounded-full transition-[width] duration-300"
+          className="h-full rounded-none transition-[width] duration-300"
         />
       </div>
       <div className="font-mono text-[10px] text-[var(--text-muted)]">{detail}</div>
@@ -591,7 +591,7 @@ function BarStat({
 
 function MiniKV({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-md bg-[var(--surface-subtle)]/60 px-2.5 py-1.5">
+    <div className="rounded-none bg-[var(--surface-subtle)]/60 px-2.5 py-1.5">
       <div className="font-sans text-[10px] text-[var(--text-muted)]">{label}</div>
       <div className="font-mono text-xs font-semibold tabular-nums mt-0.5">{value}</div>
       {hint && <div className="font-sans text-[10px] text-[var(--text-muted)] truncate">{hint}</div>}
@@ -603,7 +603,7 @@ function EducationalNote({ children }: { children: React.ReactNode }) {
   const [dismissed, setDismissed] = useState(false);
   if (dismissed) return null;
   return (
-    <div className="flex items-start gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/50 px-3 py-2.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+    <div className="flex items-start gap-2 rounded-none border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/50 px-3 py-2.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
       <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent)]" />
       <p className="flex-1">{children}</p>
       <button

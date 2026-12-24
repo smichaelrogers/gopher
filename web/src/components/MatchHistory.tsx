@@ -126,7 +126,7 @@ export function MatchHistory({
   return (
     <section
       aria-label="Match history and Stockfish move review"
-      className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] flex flex-col overflow-hidden"
+      className="rounded-none border border-[var(--border-hairline)] bg-[var(--surface-card)] flex flex-col overflow-hidden"
     >
       {/* Header + Accuracy */}
       <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
@@ -146,13 +146,13 @@ export function MatchHistory({
         {(accuracySummary.whiteAcc !== null || accuracySummary.blackAcc !== null) && (
           <div className="flex items-center gap-2 font-mono text-[11px] tabular-nums">
             <span
-              className="px-2 py-0.5 rounded bg-[var(--surface-subtle)] border border-[var(--border-hairline)]"
+              className="px-2 py-0.5 rounded-[2px] bg-[var(--surface-subtle)] border border-[var(--border-hairline)]"
               title="White Stockfish accuracy"
             >
               W {accuracySummary.whiteAcc !== null ? `${accuracySummary.whiteAcc.toFixed(1)}%` : "—"}
             </span>
             <span
-              className="px-2 py-0.5 rounded bg-[var(--surface-subtle)] border border-[var(--border-hairline)]"
+              className="px-2 py-0.5 rounded-[2px] bg-[var(--surface-subtle)] border border-[var(--border-hairline)]"
               title="Black Stockfish accuracy"
             >
               B {accuracySummary.blackAcc !== null ? `${accuracySummary.blackAcc.toFixed(1)}%` : "—"}
@@ -168,7 +168,7 @@ export function MatchHistory({
             Evaluation advantage chart over the course of the match. Click any ply to jump to that
             position.
           </figcaption>
-          <div className="relative h-16 w-full rounded-md overflow-hidden bg-[#1e2127] border border-[var(--border-hairline)]">
+          <div className="relative h-16 w-full rounded-none overflow-hidden bg-[#1e2127] border border-[var(--border-hairline)]">
             <svg
               viewBox="0 0 300 64"
               preserveAspectRatio="none"
@@ -378,7 +378,7 @@ export function MatchHistory({
             aria-label="Jump to start position"
             disabled={currentPly === 0}
             onClick={() => onSelectPly(0)}
-            className="p-1.5 rounded-md hover:bg-[var(--surface-subtle)] disabled:opacity-30 cursor-pointer"
+            className="p-1.5 rounded-[2px] hover:bg-[var(--surface-subtle)] disabled:opacity-30 cursor-pointer"
           >
             <ChevronsLeft className="w-4 h-4" />
           </button>
@@ -387,7 +387,7 @@ export function MatchHistory({
             aria-label="Previous move"
             disabled={currentPly === 0}
             onClick={() => onSelectPly(Math.max(0, currentPly - 1))}
-            className="p-1.5 rounded-md hover:bg-[var(--surface-subtle)] disabled:opacity-30 cursor-pointer"
+            className="p-1.5 rounded-[2px] hover:bg-[var(--surface-subtle)] disabled:opacity-30 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -396,7 +396,7 @@ export function MatchHistory({
             aria-label="Next move"
             disabled={currentPly >= history.length}
             onClick={() => onSelectPly(Math.min(history.length, currentPly + 1))}
-            className="p-1.5 rounded-md hover:bg-[var(--surface-subtle)] disabled:opacity-30 cursor-pointer"
+            className="p-1.5 rounded-[2px] hover:bg-[var(--surface-subtle)] disabled:opacity-30 cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -405,7 +405,7 @@ export function MatchHistory({
             aria-label="Jump to latest position"
             disabled={currentPly >= history.length}
             onClick={() => onSelectPly(history.length)}
-            className="p-1.5 rounded-md hover:bg-[var(--surface-subtle)] disabled:opacity-30 cursor-pointer"
+            className="p-1.5 rounded-[2px] hover:bg-[var(--surface-subtle)] disabled:opacity-30 cursor-pointer"
           >
             <ChevronsRight className="w-4 h-4" />
           </button>
@@ -431,7 +431,7 @@ function MoveButton({
     <button
       type="button"
       onClick={onClick}
-      className={`w-full flex items-center justify-between gap-1.5 px-2 py-1 rounded-md text-left transition-colors cursor-pointer ${
+      className={`w-full flex items-center justify-between gap-1.5 px-2 py-1 rounded-[2px] text-left transition-colors cursor-pointer ${
         active
           ? "bg-[var(--accent)]/15 text-[var(--text-primary)] ring-1 ring-[var(--accent)]/40"
           : "hover:bg-[var(--surface-subtle)] text-[var(--text-primary)]"

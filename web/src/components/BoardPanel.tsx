@@ -148,10 +148,10 @@ export function BoardPanel({
     : evalWhiteCp >= 0;
 
   return (
-    <div className="flex items-stretch gap-2.5 w-full max-w-[600px] mx-auto select-none">
+    <div className="flex items-stretch gap-1.5 w-full select-none">
       {/* Vertical Evaluation Bar */}
       <div
-        className="relative w-7 shrink-0 rounded-md overflow-hidden border border-[var(--border-hairline)] bg-[#1c2026] flex flex-col justify-end"
+        className="relative w-6 shrink-0 rounded-none overflow-hidden border border-[var(--border-hairline)] bg-[#1c2026] flex flex-col justify-end"
         role="meter"
         aria-label="Stockfish position evaluation"
         aria-valuemin={0}
@@ -183,7 +183,7 @@ export function BoardPanel({
       </div>
 
       {/* 8x8 Chess Board */}
-      <div className="relative flex-1 aspect-square rounded-lg overflow-hidden border border-[var(--border-hairline)] shadow-sm">
+      <div className="relative flex-1 aspect-square rounded-none overflow-hidden border border-[var(--border-hairline)]">
         <div
           className="grid grid-cols-8 grid-rows-8 w-full h-full"
           role="grid"
@@ -387,7 +387,7 @@ export function BoardPanel({
           ref={promoDialogRef}
           onCancel={() => setPendingPromo(null)}
           aria-labelledby="promo-title"
-          className="m-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--text-primary)] p-4 shadow-xl"
+          className="m-auto rounded-[2px] border border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--text-primary)] p-4 shadow-xl"
         >
           <h2 id="promo-title" className="text-sm font-semibold mb-3 text-center">
             Promote Pawn
@@ -404,7 +404,7 @@ export function BoardPanel({
                     setSelectedSq(null);
                   }}
                   aria-label={`Promote to ${pieceName(pt)}`}
-                  className="w-14 h-14 p-1.5 rounded-lg border border-[var(--border-hairline)] hover:bg-[var(--surface-subtle)] cursor-pointer transition-colors"
+                  className="w-14 h-14 p-1.5 rounded-[2px] border border-[var(--border-hairline)] hover:bg-[var(--surface-subtle)] cursor-pointer transition-colors"
                 >
                   <ChessPieceSvg color={pendingPromo.color} type={pt} />
                 </button>

@@ -34,7 +34,7 @@ Open [http://localhost:3000](http://localhost:3000):
 - **Play vs Gopher**: Play White or Black with live adjustable search depth (`d=1..10`) and browser Web Worker threads (`1..N`).
 - **Gopher Self-Play**: Watch Gopher play itself (even with asymmetric depths for White vs Black).
 - **Gopher vs Stockfish 19**: Pit Gopher against in-browser Stockfish 19 WASM with configurable Stockfish Elo (`1320–3190` or full strength) and multi-threaded WASM pthreads (enabled automatically via COOP/COEP headers).
-- **Search Observatory**: Inspect live iterative deepening Principal Variations (with PV flip markers and board arrows), Search vs. Quiescence ply node histograms, Worker load distribution, First-Move beta cutoff efficiency, Transposition Table hit rates, Null-Move Pruning, Reverse Futility, and LMR confirmation rates.
+- **Search Telemetry**: Inspect live iterative deepening Principal Variations (with PV flip markers and board arrows), Search vs. Quiescence ply node histograms, Worker load distribution, First-Move beta cutoff efficiency, Transposition Table hit rates, Null-Move Pruning, Reverse Futility, and LMR confirmation rates.
 - **Match History & Move Classification**: Traverse any move (`←`/`→`, `Home`/`End`, or click the advantage sparkline) to inspect Chess.com-style move classifications (`!!`, `!`, `★`, `✓`, `○`, `?!`, `?`, `??`), accuracy percentages, Stockfish best-move arrows, and historical Gopher search snapshots.
 
 ## Running the Native Go CLI & Tests

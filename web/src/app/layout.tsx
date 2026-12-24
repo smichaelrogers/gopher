@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Gopher — Interactive Chess Engine & Search Observatory",
+  title: "Gopher — Chess Search Telemetry",
   description:
     "Play against Gopher compiled to WebAssembly, pit it against Stockfish 19 WASM, and inspect alpha-beta pruning, principal variations, node distributions, and move accuracy in real time.",
 };
