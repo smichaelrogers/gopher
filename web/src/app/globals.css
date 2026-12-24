@@ -5,25 +5,51 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Respect system light/dark preferences and allow optional manual override via data-theme */
+/* Grandmaster Study Theme — Warm Archival Linen (Light) & Espresso Walnut (Dark) */
 :root {
   color-scheme: light dark;
 
-  --surface-canvas-light: #f8f8f6;
-  --surface-canvas-dark: #0e1013;
-  --surface-card-light: #ffffff;
-  --surface-card-dark: #15181d;
-  --surface-subtle-light: #f1f0ec;
-  --surface-subtle-dark: #1c2027;
-  --border-hairline-light: #e5e3dc;
-  --border-hairline-dark: #262b34;
-  --text-primary-light: #16181c;
-  --text-primary-dark: #f2f4f7;
-  --text-muted-light: #636973;
-  --text-muted-dark: #949ca8;
-  --accent-light: #2b6cb0;
-  --accent-dark: #63a4ff;
+  /* Light Mode (Archival Linen & Walnut) */
+  --surface-canvas-light: #f3eee5;
+  --surface-card-light: #fbf8f2;
+  --surface-subtle-light: #eae3d5;
+  --border-hairline-light: #dcd3c2;
+  --text-primary-light: #221e19;
+  --text-muted-light: #726657;
+  --accent-light: #a66c1a;
+  --accent-secondary-light: #557547;
 
+  /* Dark Mode (Warm Charcoal & Espresso) */
+  --surface-canvas-dark: #151310;
+  --surface-card-dark: #1e1b17;
+  --surface-subtle-dark: #27231d;
+  --border-hairline-dark: #342e26;
+  --text-primary-dark: #f2ece0;
+  --text-muted-dark: #a09585;
+  --accent-dark: #d6a456;
+  --accent-secondary-dark: #84a572;
+
+  /* Board Palette — Light (Maple & Walnut) */
+  --board-light-light: #e7ddcc;
+  --board-dark-light: #a58768;
+  --board-last-light-light: #e2ce8e;
+  --board-last-dark-light: #bda256;
+  --board-coord-light-light: #6e563d;
+  --board-coord-dark-light: #f8f3ea;
+  --board-dot-light: rgba(34, 30, 25, 0.25);
+  --piece-black-stroke-light: #181410;
+
+  /* Board Palette — Dark (Muted Sandstone & Roasted Walnut) */
+  --board-light-dark: #7a6a57;
+  --board-dark-dark: #493e32;
+  --board-last-light-dark: #9c844f;
+  --board-last-dark-dark: #6f5c33;
+  --board-coord-light-dark: #231d16;
+  --board-coord-dark-dark: #e6dccb;
+  --board-dot-dark: rgba(242, 236, 224, 0.32);
+  --piece-black-stroke-dark: #b6a893;
+
+  /* Default (Light fallback) */
   --surface-canvas: var(--surface-canvas-light);
   --surface-card: var(--surface-card-light);
   --surface-subtle: var(--surface-subtle-light);
@@ -31,24 +57,7 @@
   --text-primary: var(--text-primary-light);
   --text-muted: var(--text-muted-light);
   --accent: var(--accent-light);
-
-  --board-light-light: #eeede8;
-  --board-dark-light: #b8c1cb;
-  --board-last-light-light: #d7e4f5;
-  --board-last-dark-light: #9ab6da;
-  --board-coord-light-light: #56606d;
-  --board-coord-dark-light: #f8f9fa;
-  --board-dot-light: rgba(22, 24, 28, 0.24);
-  --piece-black-stroke-light: #111317;
-
-  --board-light-dark: #586270;
-  --board-dark-dark: #333b47;
-  --board-last-light-dark: #4f6b8e;
-  --board-last-dark-dark: #375070;
-  --board-coord-light-dark: #d1d8e0;
-  --board-coord-dark-dark: #94a0b2;
-  --board-dot-dark: rgba(255, 255, 255, 0.28);
-  --piece-black-stroke-dark: #8c99ad;
+  --accent-secondary: var(--accent-secondary-light);
 
   --board-light: var(--board-light-light);
   --board-dark: var(--board-dark-light);
@@ -58,7 +67,7 @@
   --board-coord-dark: var(--board-coord-dark-light);
   --board-dot: var(--board-dot-light);
   --piece-black-stroke: var(--piece-black-stroke-light);
-  --board-select: rgba(59, 130, 246, 0.38);
+  --board-select: rgba(214, 164, 86, 0.42);
 
   accent-color: var(--accent);
 }
@@ -72,6 +81,7 @@
     --text-primary: var(--text-primary-dark);
     --text-muted: var(--text-muted-dark);
     --accent: var(--accent-dark);
+    --accent-secondary: var(--accent-secondary-dark);
     --board-light: var(--board-light-dark);
     --board-dark: var(--board-dark-dark);
     --board-last-light: var(--board-last-light-dark);
@@ -92,6 +102,7 @@
   --text-primary: var(--text-primary-light);
   --text-muted: var(--text-muted-light);
   --accent: var(--accent-light);
+  --accent-secondary: var(--accent-secondary-light);
   --board-light: var(--board-light-light);
   --board-dark: var(--board-dark-light);
   --board-last-light: var(--board-last-light-light);
@@ -111,6 +122,7 @@
   --text-primary: var(--text-primary-dark);
   --text-muted: var(--text-muted-dark);
   --accent: var(--accent-dark);
+  --accent-secondary: var(--accent-secondary-dark);
   --board-light: var(--board-light-dark);
   --board-dark: var(--board-dark-dark);
   --board-last-light: var(--board-last-light-dark);
@@ -130,6 +142,7 @@
     --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
     --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
     --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --accent-secondary: light-dark(var(--accent-secondary-light), var(--accent-secondary-dark));
     --board-light: light-dark(var(--board-light-light), var(--board-light-dark));
     --board-dark: light-dark(var(--board-dark-light), var(--board-dark-dark));
     --board-last-light: light-dark(var(--board-last-light-light), var(--board-last-light-dark));
@@ -153,7 +166,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Brand-consistent subtle scrollbar styling with legacy WebKit fallback */
 .thin-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--border-hairline) transparent;
@@ -173,8 +185,7 @@ body {
   }
 }
 
-/* Fallback range slider styling when accent-color is unsupported */
-@supports not (accent-color: #2b6cb0) {
+@supports not (accent-color: #a66c1a) {
   input[type="range"] {
     -webkit-appearance: none;
     appearance: none;
@@ -197,6 +208,6 @@ body {
 }
 
 dialog::backdrop {
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(15, 13, 10, 0.52);
   backdrop-filter: blur(2px);
 }

@@ -1,21 +1,9 @@
 "use client";
 
 import React, { useMemo } from "react";
-import {
-  Clock,
-  Cpu,
-  FlipVertical2,
-  Minus,
-  Pause,
-  Play,
-  Plus,
-  RotateCcw,
-  SkipForward,
-  Square,
-  Undo2,
-} from "lucide-react";
+import { Clock, Cpu, Minus, Plus } from "lucide-react";
 import { estimateGopherSearchTime } from "@/lib/search-estimate";
-import type { EngineSettings, GameMode, Side } from "@/lib/types";
+import type { EngineSettings, Side } from "@/lib/types";
 
 interface ControlBarProps {
   settings: EngineSettings;
@@ -24,24 +12,13 @@ interface ControlBarProps {
   observedSingleThreadNps?: number;
   maxHardwareThreads: number;
   stockfishMultiThreaded: boolean;
-  isSearching: boolean;
-  isAutoPlaying: boolean;
-  canUndo: boolean;
-  isGameOver: boolean;
-  onToggleAutoPlay: () => void;
-  onStepEngine: () => void;
-  onStopSearch: () => void;
-  onNewGame: () => void;
-  onUndo: () => void;
-  onFlipBoard: () => void;
 }
 
-const MODES: { id: GameMode; label: string; short: string }[] = [
-  { id: "human-vs-gopher", label: "Play vs Gopher", short: "Human vs Gopher" },
-  { id: "gopher-vs-gopher", label: "Gopher Self-Play", short: "Gopher vs Gopher" },
-  { id: "gopher-vs-stockfish", label: "Gopher vs Stockfish", short: "vs Stockfish 19" },
-];
-
+/**
+ * Compact, serene Engine Settings dock rendered directly beneath the board so
+ * the chessboard stays anchored at the top of the viewport while every depth,
+ * strength, and thread control remains one click away.
+ */
 export function ControlBar({
   settings,
   onChange,
@@ -49,19 +26,7 @@ export function ControlBar({
   observedSingleThreadNps,
   maxHardwareThreads,
   stockfishMultiThreaded,
-  isSearching,
-  isAutoPlaying,
-  canUndo,
-  isGameOver,
-  onToggleAutoPlay,
-  onStepEngine,
-  onStopSearch,
-  onNewGame,
-  onUndo,
-  onFlipBoard,
 }: ControlBarProps) {
-  const isEngineMatch = settings.mode !== "human-vs-gopher";
-
   const gopherEst = useMemo(
     () =>
       estimateGopherSearchTime({
@@ -91,7 +56,7 @@ export function ControlBar({
       case "slow":
         return "text-orange-600 dark:text-orange-400";
       case "moderate":
-        return "text-amber-600 dark:text-amber-400";
+        return "text-amber-700 dark:text-amber-400";
       default:
         return "text-[var(--text-muted)]";
     }
@@ -99,130 +64,26 @@ export function ControlBar({
 
   return (
     <section
-      aria-label="Match and engine controls"
-      className="rounded-none border border-[var(--border-hairline)] bg-[var(--surface-card)] p-3 space-y-3"
+      aria-label="Engine strength and thread controls"
+      className="rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-3"
     >
-      {/* Top Row: Mode selector + Action buttons */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div
-          role="tablist"
-          aria-label="Game mode"
-          className="inline-flex rounded-none border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-0.5"
-        >
-          {MODES.map((m) => {
-            const active = settings.mode === m.id;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => onChange({ mode: m.id })}
-                className={`px-3 py-1.5 text-xs font-medium rounded-[2px] transition-colors cursor-pointer ${
-                  active
-                    ? "bg-[var(--surface-card)] text-[var(--text-primary)] shadow-xs"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                {m.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          {isEngineMatch && (
-            <>
-              <button
-                type="button"
-                onClick={onToggleAutoPlay}
-                disabled={isGameOver}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] text-xs font-medium transition-colors cursor-pointer disabled:opacity-40 ${
-                  isAutoPlaying
-                    ? "bg-amber-600 text-white hover:bg-amber-700"
-                    : "bg-[var(--text-primary)] text-[var(--surface-card)] hover:opacity-90"
-                }`}
-              >
-                {isAutoPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                {isAutoPlaying ? "Pause Match" : "Start Match"}
-              </button>
-              <button
-                type="button"
-                onClick={onStepEngine}
-                disabled={isSearching || isAutoPlaying || isGameOver}
-                title="Play one engine move"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] text-xs font-medium border border-[var(--border-hairline)] hover:bg-[var(--surface-subtle)] cursor-pointer disabled:opacity-40"
-              >
-                <SkipForward className="w-3.5 h-3.5" />
-                Step
-              </button>
-            </>
-          )}
-
-          {isSearching && (
-            <button
-              type="button"
-              onClick={onStopSearch}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] text-xs font-medium border border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-500/10 cursor-pointer"
-            >
-              <Square className="w-3 h-3 fill-current" />
-              Stop
-            </button>
-          )}
-
-          {settings.mode === "human-vs-gopher" && (
-            <button
-              type="button"
-              onClick={onUndo}
-              disabled={!canUndo || isSearching}
-              title="Undo last turn"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] text-xs font-medium border border-[var(--border-hairline)] hover:bg-[var(--surface-subtle)] cursor-pointer disabled:opacity-40"
-            >
-              <Undo2 className="w-3.5 h-3.5" />
-              Undo
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={onFlipBoard}
-            title="Flip board (F)"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] text-xs font-medium border border-[var(--border-hairline)] hover:bg-[var(--surface-subtle)] cursor-pointer"
-          >
-            <FlipVertical2 className="w-3.5 h-3.5" />
-            Flip
-          </button>
-
-          <button
-            type="button"
-            onClick={onNewGame}
-            title="Reset board and start a new game"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] text-xs font-medium border border-[var(--border-hairline)] hover:bg-[var(--surface-subtle)] cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            New
-          </button>
-        </div>
-      </div>
-
-      {/* Bottom Row: Strength & Thread Sliders */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[var(--border-hairline)]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-3 items-start">
         {/* Human side selector (only in Play vs Gopher) */}
         {settings.mode === "human-vs-gopher" && (
           <div className="space-y-1.5">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+            <span className="block text-[11px] font-medium text-[var(--text-muted)]">
               Play As
             </span>
-            <div className="flex gap-1.5">
+            <div className="flex gap-1 p-0.5 rounded-md bg-[var(--surface-subtle)]">
               {(["w", "b"] as Side[]).map((side) => (
                 <button
                   key={side}
                   type="button"
                   onClick={() => onChange({ humanSide: side })}
-                  className={`flex-1 py-1 text-xs font-medium rounded-[2px] border transition-colors cursor-pointer ${
+                  className={`flex-1 py-1 text-xs font-medium rounded-[5px] transition-colors cursor-pointer ${
                     settings.humanSide === side
-                      ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--text-primary)]"
-                      : "border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                      ? "bg-[var(--surface-card)] text-[var(--text-primary)] shadow-xs"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {side === "w" ? "White" : "Black"}
@@ -237,11 +98,11 @@ export function ControlBar({
           <div className="flex items-center justify-between">
             <label
               htmlFor="gopher-depth"
-              className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]"
+              className="text-[11px] font-medium text-[var(--text-muted)]"
             >
               {settings.mode === "gopher-vs-gopher" ? "Gopher (W) Depth" : "Gopher Depth"}
             </label>
-            <span className="font-mono text-xs font-semibold tabular-nums">
+            <span className="font-mono text-xs font-semibold tabular-nums text-[var(--accent)]">
               d={settings.gopherDepth}
             </span>
           </div>
@@ -260,7 +121,7 @@ export function ControlBar({
           >
             <Clock className="w-3 h-3 shrink-0" />
             <span className="truncate">
-              Est. {gopherEst.label} · {gopherEst.phaseLabel} ({gopherEst.legalMoves} moves)
+              {gopherEst.label} · {gopherEst.phaseLabel}
             </span>
           </p>
         </div>
@@ -271,11 +132,11 @@ export function ControlBar({
             <div className="flex items-center justify-between">
               <label
                 htmlFor="gopher-black-depth"
-                className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]"
+                className="text-[11px] font-medium text-[var(--text-muted)]"
               >
                 Gopher (B) Depth
               </label>
-              <span className="font-mono text-xs font-semibold tabular-nums">
+              <span className="font-mono text-xs font-semibold tabular-nums text-[var(--accent)]">
                 d={settings.gopherBlackDepth}
               </span>
             </div>
@@ -294,7 +155,7 @@ export function ControlBar({
             >
               <Clock className="w-3 h-3 shrink-0" />
               <span className="truncate">
-                Est. {gopherBlackEst.label} · {gopherBlackEst.phaseLabel}
+                {gopherBlackEst.label} · {gopherBlackEst.phaseLabel}
               </span>
             </p>
           </div>
@@ -306,7 +167,7 @@ export function ControlBar({
             <div className="flex items-center justify-between">
               <label
                 htmlFor="sf-elo"
-                className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]"
+                className="text-[11px] font-medium text-[var(--text-muted)]"
               >
                 Stockfish Strength
               </label>
@@ -324,8 +185,8 @@ export function ControlBar({
               onChange={(e) => onChange({ stockfishElo: Number(e.target.value) })}
               className="w-full cursor-pointer"
             />
-            <p className="text-[10px] text-[var(--text-muted)]">
-              UCI_LimitStrength (1320–3190 Elo, 3200 = Full)
+            <p className="text-[10px] text-[var(--text-muted)] truncate">
+              UCI_LimitStrength (1320–3190, Max)
             </p>
           </div>
         )}
@@ -333,7 +194,7 @@ export function ControlBar({
         {/* Gopher Web Worker Threads */}
         <div className="space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)] inline-flex items-center gap-1">
+            <span className="text-[11px] font-medium text-[var(--text-muted)] inline-flex items-center gap-1">
               <Cpu className="w-3 h-3" />
               Gopher Threads
             </span>
@@ -347,11 +208,11 @@ export function ControlBar({
               aria-label="Decrease Gopher threads"
               disabled={settings.gopherThreads <= 1}
               onClick={() => onChange({ gopherThreads: Math.max(1, settings.gopherThreads - 1) })}
-              className="w-7 h-7 rounded-[2px] border border-[var(--border-hairline)] flex items-center justify-center hover:bg-[var(--surface-subtle)] cursor-pointer disabled:opacity-35"
+              className="w-7 h-7 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/60 flex items-center justify-center hover:bg-[var(--surface-subtle)] cursor-pointer disabled:opacity-35"
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
-            <span className="font-mono text-sm font-semibold tabular-nums min-w-[2.5ch] text-center">
+            <span className="font-mono text-sm font-semibold tabular-nums min-w-[2ch] text-center">
               {settings.gopherThreads}
             </span>
             <button
@@ -363,26 +224,26 @@ export function ControlBar({
                   gopherThreads: Math.min(maxHardwareThreads, settings.gopherThreads + 1),
                 })
               }
-              className="w-7 h-7 rounded-[2px] border border-[var(--border-hairline)] flex items-center justify-center hover:bg-[var(--surface-subtle)] cursor-pointer disabled:opacity-35"
+              className="w-7 h-7 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/60 flex items-center justify-center hover:bg-[var(--surface-subtle)] cursor-pointer disabled:opacity-35"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
-            <span className="text-[10px] text-[var(--text-muted)] leading-tight">
-              {settings.gopherThreads === 1 ? "Single WASM" : "Parallel Workers"}
+            <span className="text-[10px] text-[var(--text-muted)] truncate">
+              {settings.gopherThreads === 1 ? "Single WASM" : "Workers"}
             </span>
           </div>
         </div>
 
-        {/* Stockfish Threads (or Analysis Depth in non-SF modes) */}
+        {/* Stockfish Threads (in vs Stockfish) or Reviewer Depth (Play / Self-Play) */}
         {settings.mode === "gopher-vs-stockfish" ? (
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)] inline-flex items-center gap-1">
+              <span className="text-[11px] font-medium text-[var(--text-muted)] inline-flex items-center gap-1">
                 <Cpu className="w-3 h-3" />
                 SF Threads
               </span>
               <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                {stockfishMultiThreaded ? "COOP/COEP" : "1T fallback"}
+                {stockfishMultiThreaded ? "COOP/COEP" : "1T"}
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -393,11 +254,11 @@ export function ControlBar({
                 onClick={() =>
                   onChange({ stockfishThreads: Math.max(1, settings.stockfishThreads - 1) })
                 }
-                className="w-7 h-7 rounded-[2px] border border-[var(--border-hairline)] flex items-center justify-center hover:bg-[var(--surface-subtle)] cursor-pointer disabled:opacity-35"
+                className="w-7 h-7 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/60 flex items-center justify-center hover:bg-[var(--surface-subtle)] cursor-pointer disabled:opacity-35"
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
-              <span className="font-mono text-sm font-semibold tabular-nums min-w-[2.5ch] text-center">
+              <span className="font-mono text-sm font-semibold tabular-nums min-w-[2ch] text-center">
                 {stockfishMultiThreaded ? settings.stockfishThreads : 1}
               </span>
               <button
@@ -415,12 +276,12 @@ export function ControlBar({
                     ),
                   })
                 }
-                className="w-7 h-7 rounded-[2px] border border-[var(--border-hairline)] flex items-center justify-center hover:bg-[var(--surface-subtle)] cursor-pointer disabled:opacity-35"
+                className="w-7 h-7 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/60 flex items-center justify-center hover:bg-[var(--surface-subtle)] cursor-pointer disabled:opacity-35"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
-              <span className="text-[10px] text-[var(--text-muted)] leading-tight">
-                {stockfishMultiThreaded ? "WASM pthreads" : "Single-thread"}
+              <span className="text-[10px] text-[var(--text-muted)] truncate">
+                {stockfishMultiThreaded ? "pthreads" : "Fallback"}
               </span>
             </div>
           </div>
@@ -429,7 +290,7 @@ export function ControlBar({
             <div className="flex items-center justify-between">
               <label
                 htmlFor="sf-analysis-depth"
-                className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]"
+                className="text-[11px] font-medium text-[var(--text-muted)]"
               >
                 Reviewer Depth
               </label>
@@ -446,8 +307,8 @@ export function ControlBar({
               onChange={(e) => onChange({ analysisDepth: Number(e.target.value) })}
               className="w-full cursor-pointer"
             />
-            <p className="text-[10px] text-[var(--text-muted)]">
-              Stockfish depth for classifying blunders &amp; best moves
+            <p className="text-[10px] text-[var(--text-muted)] truncate">
+              Stockfish move review depth
             </p>
           </div>
         )}

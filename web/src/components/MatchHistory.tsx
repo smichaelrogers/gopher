@@ -13,7 +13,6 @@ import type { MoveClassification, MoveRecord } from "@/lib/types";
 
 interface MatchHistoryProps {
   history: MoveRecord[];
-  /** Currently viewed ply (0 = startpos, 1..history.length = after ply N). */
   currentPly: number;
   analyzingCount: number;
   showBestMoveArrow: boolean;
@@ -40,8 +39,7 @@ export function MatchHistory({
 }: MatchHistoryProps) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Scroll only inside the move-history box (never scrolling the outer page viewport)
-  // when viewing the live latest move.
+  // Scroll strictly inside the move-list container (never shifting the outer page viewport).
   useEffect(() => {
     const el = scrollContainerRef.current;
     if (currentPly === history.length && el) {
@@ -49,7 +47,6 @@ export function MatchHistory({
     }
   }, [history.length, currentPly]);
 
-  // Group plies into full-move pairs: [moveNumber, whiteMove?, blackMove?].
   const rows = useMemo(() => {
     const out: { moveNumber: number; white?: MoveRecord; black?: MoveRecord }[] = [];
     for (const m of history) {
@@ -67,7 +64,6 @@ export function MatchHistory({
     return out;
   }, [history]);
 
-  // Aggregate accuracy & move quality counts for White and Black.
   const accuracySummary = useMemo(() => {
     const acc = { wSum: 0, wCnt: 0, bSum: 0, bCnt: 0 };
     const counts: Record<MoveClassification, number> = {
@@ -100,7 +96,6 @@ export function MatchHistory({
 
   const selectedRecord = currentPly > 0 ? history[currentPly - 1] : null;
 
-  // Build SVG advantage sparkline points (ply 0 = 50% baseline, then each analyzed ply).
   const sparkline = useMemo(() => {
     const pts: { ply: number; pct: number; classification?: MoveClassification }[] = [
       { ply: 0, pct: 50 },
@@ -126,12 +121,12 @@ export function MatchHistory({
   return (
     <section
       aria-label="Match history and Stockfish move review"
-      className="rounded-none border border-[var(--border-hairline)] bg-[var(--surface-card)] flex flex-col overflow-hidden"
+      className="rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] flex flex-col overflow-hidden"
     >
       {/* Header + Accuracy */}
       <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+          <h2 className="text-xs font-semibold tracking-wide text-[var(--text-primary)]">
             Match History &amp; Review
           </h2>
           <p className="text-[11px] text-[var(--text-muted)]">
@@ -144,15 +139,15 @@ export function MatchHistory({
         </div>
 
         {(accuracySummary.whiteAcc !== null || accuracySummary.blackAcc !== null) && (
-          <div className="flex items-center gap-2 font-mono text-[11px] tabular-nums">
+          <div className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums">
             <span
-              className="px-2 py-0.5 rounded-[2px] bg-[var(--surface-subtle)] border border-[var(--border-hairline)]"
+              className="px-2 py-0.5 rounded-md bg-[var(--surface-subtle)] text-[var(--text-primary)]"
               title="White Stockfish accuracy"
             >
               W {accuracySummary.whiteAcc !== null ? `${accuracySummary.whiteAcc.toFixed(1)}%` : "—"}
             </span>
             <span
-              className="px-2 py-0.5 rounded-[2px] bg-[var(--surface-subtle)] border border-[var(--border-hairline)]"
+              className="px-2 py-0.5 rounded-md bg-[var(--surface-subtle)] text-[var(--text-primary)]"
               title="Black Stockfish accuracy"
             >
               B {accuracySummary.blackAcc !== null ? `${accuracySummary.blackAcc.toFixed(1)}%` : "—"}
@@ -163,12 +158,12 @@ export function MatchHistory({
 
       {/* Advantage Graph Sparkline */}
       {history.length > 0 && (
-        <figure className="px-4 pt-3 pb-2 border-b border-[var(--border-hairline)]">
+        <figure className="px-4 pt-3 pb-2.5 border-b border-[var(--border-hairline)]">
           <figcaption className="sr-only">
             Evaluation advantage chart over the course of the match. Click any ply to jump to that
             position.
           </figcaption>
-          <div className="relative h-16 w-full rounded-none overflow-hidden bg-[#1e2127] border border-[var(--border-hairline)]">
+          <div className="relative h-14 w-full rounded-md overflow-hidden bg-[#231f1a] border border-[var(--border-hairline)]">
             <svg
               viewBox="0 0 300 64"
               preserveAspectRatio="none"
@@ -176,13 +171,12 @@ export function MatchHistory({
               role="img"
               aria-label="Game advantage graph"
             >
-              {/* 50% balance line */}
-              <line x1="0" y1="32" x2="300" y2="32" stroke="#525866" strokeDasharray="3 3" strokeWidth="0.8" />
+              <line x1="0" y1="32" x2="300" y2="32" stroke="#5c5245" strokeDasharray="3 3" strokeWidth="0.8" />
               {sparkline.length >= 2 && (
                 <>
                   <polygon
-                    fill="#f1efe9"
-                    fillOpacity="0.9"
+                    fill="#ebe4d6"
+                    fillOpacity="0.92"
                     points={[
                       `0,64`,
                       ...sparkline.map((pt, i) => {
@@ -193,19 +187,17 @@ export function MatchHistory({
                       `300,64`,
                     ].join(" ")}
                   />
-                  {/* Current ply vertical cursor */}
                   <line
                     x1={((currentPly / Math.max(1, history.length)) * 300).toFixed(1)}
                     y1="0"
                     x2={((currentPly / Math.max(1, history.length)) * 300).toFixed(1)}
                     y2="64"
                     stroke="var(--accent)"
-                    strokeWidth="2"
+                    strokeWidth="2.2"
                   />
                 </>
               )}
             </svg>
-            {/* Clickable invisible ply columns for instant scrubbing */}
             <div className="absolute inset-0 flex">
               {sparkline.map((pt) => (
                 <button
@@ -218,13 +210,12 @@ export function MatchHistory({
                       : `Ply ${pt.ply}: ${history[pt.ply - 1]?.san ?? ""}`
                   }
                   aria-label={`Jump to ply ${pt.ply}`}
-                  className="flex-1 h-full cursor-pointer hover:bg-blue-500/15 focus-visible:outline-1 focus-visible:outline-[var(--accent)]"
+                  className="flex-1 h-full cursor-pointer hover:bg-[var(--accent)]/20 focus-visible:outline-1 focus-visible:outline-[var(--accent)]"
                 />
               ))}
             </div>
           </div>
 
-          {/* Classification counts strip */}
           <div className="flex flex-wrap items-center gap-1.5 mt-2">
             {SUMMARY_BADGES.map((cls) => {
               const count = accuracySummary.counts[cls];
@@ -233,7 +224,7 @@ export function MatchHistory({
               return (
                 <span
                   key={cls}
-                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-mono ${meta.bgClass} ${meta.textClass}`}
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-mono ${meta.bgClass} ${meta.textClass}`}
                 >
                   <span className="font-bold">{meta.symbol}</span>
                   <span>{count}</span>
@@ -246,19 +237,19 @@ export function MatchHistory({
 
       {/* Selected Move Diagnostic Card */}
       {selectedRecord && (
-        <div className="px-4 py-2.5 border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)]/60">
+        <div className="px-4 py-2.5 border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)]/50">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <span className="font-mono text-xs font-semibold">
                 {selectedRecord.moveNumber}.
                 {selectedRecord.color === "b" ? ".." : ""} {selectedRecord.san}
               </span>
-              <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--surface-card)] border border-[var(--border-hairline)] text-[var(--text-muted)]">
+              <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--surface-card)] text-[var(--text-muted)]">
                 {selectedRecord.playedBy}
               </span>
               {selectedRecord.evaluation && (
                 <span
-                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[11px] font-semibold ${
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[11px] font-semibold ${
                     CLASSIFICATION_META[selectedRecord.evaluation.classification].bgClass
                   } ${CLASSIFICATION_META[selectedRecord.evaluation.classification].textClass}`}
                 >
@@ -295,11 +286,11 @@ export function MatchHistory({
                   <button
                     type="button"
                     onClick={onToggleBestMoveArrow}
-                    className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--accent-secondary)] hover:underline cursor-pointer"
                   >
                     <Sparkles className="w-3 h-3" />
                     Best: {selectedRecord.evaluation.bestMoveSan ?? selectedRecord.evaluation.bestMoveUci}
-                    {showBestMoveArrow ? " (arrow on)" : " (show arrow)"}
+                    {showBestMoveArrow ? " (on)" : " (show)"}
                   </button>
                 )}
             </div>
@@ -314,7 +305,7 @@ export function MatchHistory({
       {/* Scrollable Move Table */}
       <div
         ref={scrollContainerRef}
-        className="flex-1 min-h-[170px] max-h-[260px] overflow-y-auto thin-scroll px-2 py-2"
+        className="flex-1 min-h-[150px] max-h-[240px] overflow-y-auto thin-scroll px-2 py-2"
       >
         {rows.length === 0 ? (
           <div className="h-full flex items-center justify-center text-xs text-[var(--text-muted)] py-8">
@@ -368,7 +359,7 @@ export function MatchHistory({
       </div>
 
       {/* Traversal Controls */}
-      <div className="px-3 py-2 border-t border-[var(--border-hairline)] flex items-center justify-between bg-[var(--surface-subtle)]/40">
+      <div className="px-3.5 py-2 border-t border-[var(--border-hairline)] flex items-center justify-between bg-[var(--surface-subtle)]/35">
         <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
           Ply {currentPly} / {history.length}
         </span>
@@ -378,7 +369,7 @@ export function MatchHistory({
             aria-label="Jump to start position"
             disabled={currentPly === 0}
             onClick={() => onSelectPly(0)}
-            className="p-1.5 rounded-[2px] hover:bg-[var(--surface-subtle)] disabled:opacity-30 cursor-pointer"
+            className="p-1.5 rounded-md hover:bg-[var(--surface-subtle)] disabled:opacity-30 cursor-pointer"
           >
             <ChevronsLeft className="w-4 h-4" />
           </button>
@@ -387,7 +378,7 @@ export function MatchHistory({
             aria-label="Previous move"
             disabled={currentPly === 0}
             onClick={() => onSelectPly(Math.max(0, currentPly - 1))}
-            className="p-1.5 rounded-[2px] hover:bg-[var(--surface-subtle)] disabled:opacity-30 cursor-pointer"
+            className="p-1.5 rounded-md hover:bg-[var(--surface-subtle)] disabled:opacity-30 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -396,7 +387,7 @@ export function MatchHistory({
             aria-label="Next move"
             disabled={currentPly >= history.length}
             onClick={() => onSelectPly(Math.min(history.length, currentPly + 1))}
-            className="p-1.5 rounded-[2px] hover:bg-[var(--surface-subtle)] disabled:opacity-30 cursor-pointer"
+            className="p-1.5 rounded-md hover:bg-[var(--surface-subtle)] disabled:opacity-30 cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -405,7 +396,7 @@ export function MatchHistory({
             aria-label="Jump to latest position"
             disabled={currentPly >= history.length}
             onClick={() => onSelectPly(history.length)}
-            className="p-1.5 rounded-[2px] hover:bg-[var(--surface-subtle)] disabled:opacity-30 cursor-pointer"
+            className="p-1.5 rounded-md hover:bg-[var(--surface-subtle)] disabled:opacity-30 cursor-pointer"
           >
             <ChevronsRight className="w-4 h-4" />
           </button>
@@ -431,9 +422,9 @@ function MoveButton({
     <button
       type="button"
       onClick={onClick}
-      className={`w-full flex items-center justify-between gap-1.5 px-2 py-1 rounded-[2px] text-left transition-colors cursor-pointer ${
+      className={`w-full flex items-center justify-between gap-1.5 px-2 py-1 rounded-md text-left transition-colors cursor-pointer ${
         active
-          ? "bg-[var(--accent)]/15 text-[var(--text-primary)] ring-1 ring-[var(--accent)]/40"
+          ? "bg-[var(--accent)]/18 text-[var(--text-primary)] ring-1 ring-[var(--accent)]/45"
           : "hover:bg-[var(--surface-subtle)] text-[var(--text-primary)]"
       }`}
     >

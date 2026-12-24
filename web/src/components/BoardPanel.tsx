@@ -148,10 +148,10 @@ export function BoardPanel({
     : evalWhiteCp >= 0;
 
   return (
-    <div className="flex items-stretch gap-1.5 w-full select-none">
+    <div className="flex items-stretch gap-2 w-full select-none">
       {/* Vertical Evaluation Bar */}
       <div
-        className="relative w-6 shrink-0 rounded-none overflow-hidden border border-[var(--border-hairline)] bg-[#1c2026] flex flex-col justify-end"
+        className="relative w-7 shrink-0 rounded-md overflow-hidden border border-[var(--border-hairline)] bg-[#231f1a] flex flex-col justify-end"
         role="meter"
         aria-label="Stockfish position evaluation"
         aria-valuemin={0}
@@ -161,21 +161,21 @@ export function BoardPanel({
         title={`Position Evaluation: ${evalText}`}
       >
         <div
-          className="w-full bg-[#e4e6eb] transition-[height] duration-500 ease-out"
+          className="w-full bg-[#eae3d5] transition-[height] duration-500 ease-out"
           style={{
             height: `${orientation === "w" ? whitePct : 100 - whitePct}%`,
             order: orientation === "w" ? 2 : 0,
           }}
         />
         <span
-          className={`absolute left-0 right-0 text-center font-mono text-[10px] font-semibold tabular-nums leading-none px-0.5 ${
+          className={`absolute left-0 right-0 text-center font-mono text-[9.5px] tracking-tight font-semibold tabular-nums leading-none px-0.5 ${
             whiteAdvantage
               ? orientation === "w"
-                ? "bottom-1.5 text-[#18181b]"
-                : "top-1.5 text-[#18181b]"
+                ? "bottom-1.5 text-[#221e19]"
+                : "top-1.5 text-[#221e19]"
               : orientation === "w"
-                ? "top-1.5 text-[#f4f4f5]"
-                : "bottom-1.5 text-[#f4f4f5]"
+                ? "top-1.5 text-[#f2ece0]"
+                : "bottom-1.5 text-[#f2ece0]"
           }`}
         >
           {evalText}
@@ -183,7 +183,7 @@ export function BoardPanel({
       </div>
 
       {/* 8x8 Chess Board */}
-      <div className="relative flex-1 aspect-square rounded-none overflow-hidden border border-[var(--border-hairline)]">
+      <div className="relative flex-1 aspect-square rounded-lg overflow-hidden border border-[var(--border-hairline)] shadow-[0_8px_28px_rgba(0,0,0,0.16)]">
         <div
           className="grid grid-cols-8 grid-rows-8 w-full h-full"
           role="grid"
@@ -387,7 +387,7 @@ export function BoardPanel({
           ref={promoDialogRef}
           onCancel={() => setPendingPromo(null)}
           aria-labelledby="promo-title"
-          className="m-auto rounded-[2px] border border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--text-primary)] p-4 shadow-xl"
+          className="m-auto rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--text-primary)] p-4 shadow-xl"
         >
           <h2 id="promo-title" className="text-sm font-semibold mb-3 text-center">
             Promote Pawn
@@ -404,7 +404,7 @@ export function BoardPanel({
                     setSelectedSq(null);
                   }}
                   aria-label={`Promote to ${pieceName(pt)}`}
-                  className="w-14 h-14 p-1.5 rounded-[2px] border border-[var(--border-hairline)] hover:bg-[var(--surface-subtle)] cursor-pointer transition-colors"
+                  className="w-14 h-14 p-1.5 rounded-md border border-[var(--border-hairline)] hover:bg-[var(--surface-subtle)] cursor-pointer transition-colors"
                 >
                   <ChessPieceSvg color={pendingPromo.color} type={pt} />
                 </button>

@@ -2,7 +2,17 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Chess } from "chess.js";
-import { Moon, Sun, Terminal } from "lucide-react";
+import {
+  FlipVertical2,
+  Moon,
+  Pause,
+  Play,
+  RotateCcw,
+  SkipForward,
+  Square,
+  Sun,
+  Undo2,
+} from "lucide-react";
 import { BoardPanel } from "./BoardPanel";
 import { ControlBar } from "./ControlBar";
 import { MatchHistory } from "./MatchHistory";
@@ -14,6 +24,7 @@ import type {
   BoardArrow,
   DepthStats,
   EngineSettings,
+  GameMode,
   MoveRecord,
   PositionAnalysis,
   SearchResult,
@@ -38,6 +49,12 @@ const DEFAULT_SETTINGS: EngineSettings = {
   showPvArrows: true,
   showBestMoveArrow: true,
 };
+
+const MODES: { id: GameMode; label: string }[] = [
+  { id: "human-vs-gopher", label: "Play vs Gopher" },
+  { id: "gopher-vs-gopher", label: "Self-Play" },
+  { id: "gopher-vs-stockfish", label: "vs Stockfish" },
+];
 
 function getGameOverText(chess: Chess): string | null {
   if (chess.isCheckmate()) {
@@ -82,7 +99,6 @@ export function ChessStudio() {
 
   const isDarkActive = theme === "dark" || (theme === "system" && systemDark);
 
-  // Mutable refs for Web Worker pools & cancellation guards.
   const gopherRef = useRef<GopherWasmPool | null>(null);
   const sfOpponentRef = useRef<StockfishWasmClient | null>(null);
   const sfAnalyzerRef = useRef<StockfishWasmClient | null>(null);
@@ -116,9 +132,10 @@ export function ChessStudio() {
     sfOpponentRef.current = sfOpp;
     sfAnalyzerRef.current = sfAna;
 
-    // Pre-warm Gopher WASM Worker 0 and background Stockfish analyzer.
     gopher.ensureWorkers(defaultThreads).catch((err) => {
-      setEngineError(`Failed to initialize Gopher WASM: ${err instanceof Error ? err.message : String(err)}`);
+      setEngineError(
+        `Failed to initialize Gopher WASM: ${err instanceof Error ? err.message : String(err)}`
+      );
     });
     sfAna.init(1).catch(() => {
       // Non-fatal: analyzer will retry on first move.
@@ -132,7 +149,6 @@ export function ChessStudio() {
     };
   }, []);
 
-  // Apply manual theme attribute to <html> when toggled.
   useEffect(() => {
     const root = document.documentElement;
     if (theme === "system") {
@@ -152,7 +168,6 @@ export function ChessStudio() {
   const displayedFen = currentPly === 0 ? START_FEN : history[currentPly - 1].fenAfter;
   const displayedRecord = currentPly > 0 ? history[currentPly - 1] : null;
 
-  // Background Stockfish evaluation & Chess.com-style move classification.
   const enqueueMoveAnalysis = useCallback((record: MoveRecord, sessionId: number) => {
     const analyzer = sfAnalyzerRef.current;
     if (!analyzer || !settingsRef.current.autoAnalyze) return;
@@ -174,7 +189,6 @@ export function ChessStudio() {
         const before = await getAnalysis(record.fenBefore);
         if (sessionIdRef.current !== sessionId) return;
 
-        // If the move resulted in checkmate or stalemate, synthesize terminal eval.
         const afterChess = new Chess(record.fenAfter);
         let after: PositionAnalysis;
         if (afterChess.isCheckmate()) {
@@ -290,7 +304,6 @@ export function ChessStudio() {
     [enqueueMoveAnalysis]
   );
 
-  // Trigger a single engine move for whichever side is currently to move.
   const runEngineTurn = useCallback(async () => {
     if (searchingRef.current) return;
     const currentHistory = historyRef.current;
@@ -306,7 +319,6 @@ export function ChessStudio() {
     const sideToMove = chess.turn() as Side;
     const sid = sessionIdRef.current;
 
-    // Determine which engine plays this turn.
     let actor: "gopher" | "stockfish" | null = null;
     if (s.mode === "human-vs-gopher" && sideToMove !== s.humanSide) {
       actor = "gopher";
@@ -331,9 +343,8 @@ export function ChessStudio() {
             ? s.gopherBlackDepth
             : s.gopherDepth;
 
-        setSearchingLabel(`Gopher (${sideToMove === "w" ? "White" : "Black"}) depth ${depth}`);
+        setSearchingLabel(`Gopher (${sideToMove === "w" ? "White" : "Black"}) d=${depth}`);
 
-        // Pass full UCI move history from startpos so Gopher tracks 3-fold repetitions accurately!
         const moveHistoryUci = currentHistory.map((m) => m.uci);
         const res = await pool.search({
           fen: "",
@@ -397,7 +408,6 @@ export function ChessStudio() {
     }
   }, [commitMove]);
 
-  // Automatically trigger Gopher's reply in Play vs Gopher, or next move in Auto-Play mode.
   useEffect(() => {
     if (isGameOver || isSearching) return;
 
@@ -425,7 +435,6 @@ export function ChessStudio() {
     runEngineTurn,
   ]);
 
-  // Keyboard shortcuts for match traversal (←, →, Home, End) and Flip (F).
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
@@ -486,9 +495,10 @@ export function ChessStudio() {
     if (history.length === 0 || isSearching) return;
     sessionIdRef.current++;
     setIsAutoPlaying(false);
-    // In Play vs Gopher, step back to the human's turn (usually 2 plies).
     const removeCount =
-      settings.mode === "human-vs-gopher" && history.length >= 2 && liveChess.turn() === settings.humanSide
+      settings.mode === "human-vs-gopher" &&
+      history.length >= 2 &&
+      liveChess.turn() === settings.humanSide
         ? 2
         : 1;
     const nextHistory = history.slice(0, Math.max(0, history.length - removeCount));
@@ -499,7 +509,6 @@ export function ChessStudio() {
 
   const handleSettingsChange = useCallback(
     (patch: Partial<EngineSettings>) => {
-      // Stop running matches if switching mode or playing side.
       if (patch.mode && patch.mode !== settingsRef.current.mode) {
         stopActiveSearch();
         if (patch.mode === "gopher-vs-stockfish") {
@@ -521,10 +530,17 @@ export function ChessStudio() {
       if (liveChess.turn() !== settings.humanSide) return false;
       return commitMove(from, to, promotion, "human");
     },
-    [isViewingHistory, isSearching, isGameOver, settings.mode, settings.humanSide, liveChess, commitMove]
+    [
+      isViewingHistory,
+      isSearching,
+      isGameOver,
+      settings.mode,
+      settings.humanSide,
+      liveChess,
+      commitMove,
+    ]
   );
 
-  // Determine which Gopher telemetry snapshot to show in the observatory.
   const telemetryResult = useMemo(() => {
     if (isViewingHistory && displayedRecord?.gopherResult) {
       return displayedRecord.gopherResult;
@@ -535,12 +551,10 @@ export function ChessStudio() {
     return latestGopherResult;
   }, [isViewingHistory, displayedRecord, latestGopherResult]);
 
-  // Determine evaluation for the vertical bar (prefer Stockfish analysis of viewed ply).
   const evalState = useMemo(() => {
     if (currentPly === 0) {
       return { cp: 20, isMate: false, mateWhite: undefined as number | undefined };
     }
-    // Walk backwards from currentPly to find the most recent evaluated move.
     for (let i = currentPly - 1; i >= 0; i--) {
       const ev = history[i].evaluation;
       if (ev) {
@@ -551,7 +565,6 @@ export function ChessStudio() {
         };
       }
     }
-    // Fallback to Gopher's own evaluation if Stockfish hasn't finished yet.
     const rec = history[currentPly - 1];
     if (rec?.gopherResult) {
       const sign = rec.color === "w" ? 1 : -1;
@@ -567,7 +580,7 @@ export function ChessStudio() {
     return { cp: 0, isMate: false, mateWhite: undefined };
   }, [currentPly, history]);
 
-  // Build board arrows: Hovered PV > Stockfish Best Move (for mistakes/inaccuracies) > Live PV.
+  // Warm Grandmaster Study arrows: brass (#d6a456) for PV, muted sage (#6d9658) for replies/best move.
   const boardArrows = useMemo<BoardArrow[]>(() => {
     const arrows: BoardArrow[] = [];
 
@@ -577,13 +590,12 @@ export function ChessStudio() {
     };
 
     if (hoveredPv && hoveredPv.length > 0) {
-      pushUciArrow(hoveredPv[0], "#2563eb", 0.85);
-      if (hoveredPv[1]) pushUciArrow(hoveredPv[1], "#d97706", 0.6);
-      if (hoveredPv[2]) pushUciArrow(hoveredPv[2], "#2563eb", 0.4);
+      pushUciArrow(hoveredPv[0], "#d6a456", 0.88);
+      if (hoveredPv[1]) pushUciArrow(hoveredPv[1], "#6d9658", 0.65);
+      if (hoveredPv[2]) pushUciArrow(hoveredPv[2], "#d6a456", 0.42);
       return arrows;
     }
 
-    // Show Stockfish's recommended best move arrow if inspecting a suboptimal move.
     if (
       settings.showBestMoveArrow &&
       displayedRecord?.evaluation &&
@@ -591,18 +603,16 @@ export function ChessStudio() {
       displayedRecord.evaluation.bestMoveUci !== displayedRecord.uci &&
       ["inaccuracy", "mistake", "blunder"].includes(displayedRecord.evaluation.classification)
     ) {
-      pushUciArrow(displayedRecord.evaluation.bestMoveUci, "#10b981", 0.82);
+      pushUciArrow(displayedRecord.evaluation.bestMoveUci, "#6b9e47", 0.85);
     }
 
-    // Show live PV arrows while Gopher is searching, or Gopher's anticipated reply after its move.
     if (settings.showPvArrows) {
       if (isSearching && !isViewingHistory && liveDepths.length > 0) {
         const pv = liveDepths[liveDepths.length - 1].pv;
-        if (pv[0]) pushUciArrow(pv[0], "#2563eb", 0.8);
-        if (pv[1]) pushUciArrow(pv[1], "#d97706", 0.55);
+        if (pv[0]) pushUciArrow(pv[0], "#d6a456", 0.84);
+        if (pv[1]) pushUciArrow(pv[1], "#6d9658", 0.58);
       } else if (displayedRecord?.gopherResult?.pv && displayedRecord.gopherResult.pv.length > 1) {
-        // After Gopher played pv[0], pv[1] is the expected opponent reply on displayedFen!
-        pushUciArrow(displayedRecord.gopherResult.pv[1], "#d97706", 0.55);
+        pushUciArrow(displayedRecord.gopherResult.pv[1], "#d6a456", 0.62);
       }
     }
 
@@ -641,28 +651,59 @@ export function ChessStudio() {
     return s.nps / speedup;
   }, [latestGopherResult]);
 
+  const isEngineMatch = settings.mode !== "human-vs-gopher";
+
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Minimalist Top Header */}
-      <header className="border-b border-[var(--border-hairline)] bg-[var(--surface-card)]">
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-4 h-12 flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-sm font-semibold tracking-tight truncate">
-              gopher <span className="font-normal text-[var(--text-muted)]">/ chess search telemetry</span>
+      {/* Slim Unified Grandmaster Study Header */}
+      <header className="border-b border-[var(--border-hairline)] bg-[var(--surface-card)]/90 backdrop-blur-xs sticky top-0 z-30">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 min-h-13 py-2 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-4 min-w-0">
+            <h1 className="text-sm font-semibold tracking-tight whitespace-nowrap">
+              gopher{" "}
+              <span className="font-normal text-[var(--text-muted)]">
+                / chess search telemetry
+              </span>
             </h1>
+
+            {/* Mode Switcher integrated directly into header */}
+            <div
+              role="tablist"
+              aria-label="Game mode"
+              className="inline-flex rounded-lg bg-[var(--surface-subtle)] p-0.5 border border-[var(--border-hairline)]/60"
+            >
+              {MODES.map((m) => {
+                const active = settings.mode === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => handleSettingsChange({ mode: m.id })}
+                    className={`px-2.5 sm:px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                      active
+                        ? "bg-[var(--surface-card)] text-[var(--text-primary)] shadow-xs"
+                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--text-muted)]">
-            <span className="hidden md:inline-flex items-center gap-1.5 px-2 py-1 rounded-[2px] bg-[var(--surface-subtle)] border border-[var(--border-hairline)]">
-              <Terminal className="w-3 h-3" />
-              Go WASM + Stockfish 19
+            <span className="hidden lg:inline-flex items-center px-2.5 py-1 rounded-md bg-[var(--surface-subtle)]/80 text-[var(--text-muted)]">
+              Go WASM · Stockfish 19
             </span>
             <button
               type="button"
               onClick={() => setTheme(isDarkActive ? "light" : "dark")}
               aria-label="Toggle color theme"
               title="Toggle light / dark theme"
-              className="p-1.5 rounded-[2px] border border-[var(--border-hairline)] hover:bg-[var(--surface-subtle)] text-[var(--text-primary)] cursor-pointer"
+              className="p-1.5 rounded-md border border-[var(--border-hairline)] hover:bg-[var(--surface-subtle)] text-[var(--text-primary)] cursor-pointer transition-colors"
             >
               {isDarkActive ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
@@ -670,116 +711,192 @@ export function ChessStudio() {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-4 py-3 space-y-3">
-        <ControlBar
-          settings={settings}
-          onChange={handleSettingsChange}
-          currentFen={liveFen}
-          observedSingleThreadNps={observedSingleThreadNps}
-          maxHardwareThreads={maxHardwareThreads}
-          stockfishMultiThreaded={stockfishMultiThreaded}
-          isSearching={isSearching}
-          isAutoPlaying={isAutoPlaying}
-          canUndo={history.length > 0}
-          isGameOver={isGameOver}
-          onToggleAutoPlay={() => {
-            setViewPly(null);
-            setIsAutoPlaying((a) => !a);
-          }}
-          onStepEngine={() => {
-            setViewPly(null);
-            void runEngineTurn();
-          }}
-          onStopSearch={stopActiveSearch}
-          onNewGame={handleNewGame}
-          onUndo={handleUndo}
-          onFlipBoard={() => setOrientation((o) => (o === "w" ? "b" : "w"))}
-        />
-
+      {/* Main Board-First 2-Column Grandmaster Study Workspace */}
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 space-y-3">
         {engineError && (
           <div
             role="alert"
-            className="rounded-none border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300"
+            className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-700 dark:text-red-300"
           >
             {engineError}
           </div>
         )}
 
-        {/* Primary 2-Column Studio Grid */}
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-start">
-          {/* Left Column: Board + Player Headers */}
-          <div className="xl:col-span-6 space-y-1.5">
-            {/* Top player nameplate */}
-            <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                <span
-                  className={`w-2.5 h-2.5 rounded-full border border-[var(--border-hairline)] ${
-                    orientation === "w" ? "bg-[#1c1f24]" : "bg-[#ffffff]"
-                  }`}
-                />
-                <span className="font-medium">{topPlayerLabel}</span>
-              </div>
-              {isSearching && searchingLabel && (
-                <span className="font-mono text-[11px] text-[var(--accent)] animate-pulse">
-                  {searchingLabel}…
-                </span>
-              )}
-            </div>
-
-            <BoardPanel
-              fen={displayedFen}
-              orientation={orientation}
-              interactive={isBoardInteractive}
-              lastMove={
-                displayedRecord ? { from: displayedRecord.from, to: displayedRecord.to } : null
-              }
-              moveBadge={
-                displayedRecord?.evaluation
-                  ? {
-                      square: displayedRecord.to,
-                      classification: displayedRecord.evaluation.classification,
-                    }
-                  : null
-              }
-              arrows={boardArrows}
-              evalWhiteCp={evalState.cp}
-              evalIsMate={evalState.isMate}
-              evalMateWhite={evalState.mateWhite}
-              onMove={handleHumanMove}
-            />
-
-            {/* Bottom player nameplate + Game status */}
-            <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                <span
-                  className={`w-2.5 h-2.5 rounded-full border border-[var(--border-hairline)] ${
-                    orientation === "w" ? "bg-[#ffffff]" : "bg-[#1c1f24]"
-                  }`}
-                />
-                <span className="font-medium">{bottomPlayerLabel}</span>
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+          {/* Left Column: Board Hero + Inline Transport + Compact Engine Controls */}
+          <div className="xl:col-span-7 space-y-3">
+            <div className="max-w-[660px] mx-auto space-y-2">
+              {/* Top player bar */}
+              <div className="flex items-center justify-between text-xs px-0.5">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`w-2.5 h-2.5 rounded-full border border-[var(--border-hairline)] ${
+                      orientation === "w" ? "bg-[#191612]" : "bg-[#fbf8f1]"
+                    }`}
+                  />
+                  <span className="font-medium">{topPlayerLabel}</span>
+                </div>
+                {isSearching && searchingLabel && (
+                  <span className="font-mono text-[11px] text-[var(--accent)] animate-pulse">
+                    {searchingLabel}…
+                  </span>
+                )}
               </div>
 
-              <div className="font-mono text-[11px] text-[var(--text-muted)]">
-                {gameOverText ? (
-                  <span className="font-semibold text-[var(--text-primary)]">{gameOverText}</span>
-                ) : isViewingHistory ? (
+              {/* Dominant Walnut Chessboard + Eval Bar */}
+              <BoardPanel
+                fen={displayedFen}
+                orientation={orientation}
+                interactive={isBoardInteractive}
+                lastMove={
+                  displayedRecord ? { from: displayedRecord.from, to: displayedRecord.to } : null
+                }
+                moveBadge={
+                  displayedRecord?.evaluation
+                    ? {
+                        square: displayedRecord.to,
+                        classification: displayedRecord.evaluation.classification,
+                      }
+                    : null
+                }
+                arrows={boardArrows}
+                evalWhiteCp={evalState.cp}
+                evalIsMate={evalState.isMate}
+                evalMateWhite={evalState.mateWhite}
+                onMove={handleHumanMove}
+              />
+
+              {/* Bottom player bar + Inline Match Actions */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 px-0.5 text-xs">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`w-2.5 h-2.5 rounded-full border border-[var(--border-hairline)] ${
+                      orientation === "w" ? "bg-[#fbf8f1]" : "bg-[#191612]"
+                    }`}
+                  />
+                  <span className="font-medium">{bottomPlayerLabel}</span>
+                  <span className="text-[var(--text-muted)] font-mono text-[11px]">
+                    ·{" "}
+                    {gameOverText ? (
+                      <strong className="text-[var(--accent)]">{gameOverText}</strong>
+                    ) : isViewingHistory ? (
+                      <button
+                        type="button"
+                        onClick={() => setViewPly(null)}
+                        className="text-[var(--accent)] hover:underline cursor-pointer"
+                      >
+                        Ply {currentPly} (return to live)
+                      </button>
+                    ) : liveChess.turn() === "w" ? (
+                      "White to move"
+                    ) : (
+                      "Black to move"
+                    )}
+                  </span>
+                </div>
+
+                {/* Tactile Inline Match Controls */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {isEngineMatch && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setViewPly(null);
+                          setIsAutoPlaying((a) => !a);
+                        }}
+                        disabled={isGameOver}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer disabled:opacity-40 ${
+                          isAutoPlaying
+                            ? "bg-amber-700 text-white hover:bg-amber-800"
+                            : "bg-[var(--accent)] text-[#191612] hover:opacity-90"
+                        }`}
+                      >
+                        {isAutoPlaying ? (
+                          <Pause className="w-3.5 h-3.5" />
+                        ) : (
+                          <Play className="w-3.5 h-3.5" />
+                        )}
+                        {isAutoPlaying ? "Pause" : "Start Match"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setViewPly(null);
+                          void runEngineTurn();
+                        }}
+                        disabled={isSearching || isAutoPlaying || isGameOver}
+                        title="Play one engine move"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border-hairline)] bg-[var(--surface-card)] hover:bg-[var(--surface-subtle)] cursor-pointer disabled:opacity-40"
+                      >
+                        <SkipForward className="w-3.5 h-3.5" />
+                        Step
+                      </button>
+                    </>
+                  )}
+
+                  {isSearching && (
+                    <button
+                      type="button"
+                      onClick={stopActiveSearch}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-500/10 cursor-pointer"
+                    >
+                      <Square className="w-3 h-3 fill-current" />
+                      Stop
+                    </button>
+                  )}
+
+                  {settings.mode === "human-vs-gopher" && (
+                    <button
+                      type="button"
+                      onClick={handleUndo}
+                      disabled={history.length === 0 || isSearching}
+                      title="Undo last turn"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium border border-[var(--border-hairline)] bg-[var(--surface-card)] hover:bg-[var(--surface-subtle)] cursor-pointer disabled:opacity-40"
+                    >
+                      <Undo2 className="w-3.5 h-3.5" />
+                      Undo
+                    </button>
+                  )}
+
                   <button
                     type="button"
-                    onClick={() => setViewPly(null)}
-                    className="text-[var(--accent)] hover:underline cursor-pointer"
+                    onClick={() => setOrientation((o) => (o === "w" ? "b" : "w"))}
+                    title="Flip board (F)"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium border border-[var(--border-hairline)] bg-[var(--surface-card)] hover:bg-[var(--surface-subtle)] cursor-pointer"
                   >
-                    Viewing ply {currentPly} · Return to live
+                    <FlipVertical2 className="w-3.5 h-3.5" />
+                    Flip
                   </button>
-                ) : (
-                  <span>{liveChess.turn() === "w" ? "White to move" : "Black to move"}</span>
-                )}
+
+                  <button
+                    type="button"
+                    onClick={handleNewGame}
+                    title="Start a new game"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium border border-[var(--border-hairline)] bg-[var(--surface-card)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    New
+                  </button>
+                </div>
+              </div>
+
+              {/* Engine Strength, Depth & Thread Controls right beneath the board */}
+              <div className="pt-1">
+                <ControlBar
+                  settings={settings}
+                  onChange={handleSettingsChange}
+                  currentFen={liveFen}
+                  observedSingleThreadNps={observedSingleThreadNps}
+                  maxHardwareThreads={maxHardwareThreads}
+                  stockfishMultiThreaded={stockfishMultiThreaded}
+                />
               </div>
             </div>
           </div>
 
           {/* Right Column: Search Telemetry + Match History */}
-          <aside className="xl:col-span-6 space-y-3.5">
+          <aside className="xl:col-span-5 space-y-4">
             <SearchTelemetry
               result={telemetryResult}
               liveDepths={liveDepths}
@@ -810,7 +927,6 @@ export function ChessStudio() {
         </div>
       </main>
 
-      {/* Centralized polite screen-reader announcement region */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
       </div>
@@ -828,7 +944,6 @@ function describePlayer(side: Side, settings: EngineSettings): string {
     const d = side === "w" ? settings.gopherDepth : settings.gopherBlackDepth;
     return `Gopher (${colorLabel}) · d=${d} · ${settings.gopherThreads}T`;
   }
-  // gopher-vs-stockfish
   if (side === "w") {
     return `Gopher WASM · d=${settings.gopherDepth} · ${settings.gopherThreads}T`;
   }

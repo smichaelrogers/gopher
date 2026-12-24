@@ -5,16 +5,13 @@ import { Activity, Cpu, GitBranch, Info, Layers, Scissors, X } from "lucide-reac
 import type { DepthStats, SearchResult } from "@/lib/types";
 
 interface SearchTelemetryProps {
-  /** Final (or historical selected-move) Gopher search result. */
   result: SearchResult | null;
-  /** Live depth-by-depth stream while Gopher is actively searching. */
   liveDepths: DepthStats[];
   isSearching: boolean;
   isViewingHistory: boolean;
   configuredThreads: number;
   showPvArrows: boolean;
   onTogglePvArrows: () => void;
-  /** Allows hovering a PV line to preview its arrows on the board. */
   onHoverPv?: (pv: string[] | null) => void;
 }
 
@@ -46,9 +43,8 @@ export function SearchTelemetry({
 }: SearchTelemetryProps) {
   const [tab, setTab] = useState<InspectorTab>("pv");
 
-  const activeDepthHistory = isSearching && liveDepths.length > 0
-    ? liveDepths
-    : result?.stats.depth_history ?? [];
+  const activeDepthHistory =
+    isSearching && liveDepths.length > 0 ? liveDepths : result?.stats.depth_history ?? [];
 
   const latestDepth =
     activeDepthHistory.length > 0 ? activeDepthHistory[activeDepthHistory.length - 1] : null;
@@ -82,38 +78,33 @@ export function SearchTelemetry({
   return (
     <section
       aria-label="Gopher search telemetry"
-      className="rounded-none border border-[var(--border-hairline)] bg-[var(--surface-card)] flex flex-col overflow-hidden"
+      className="rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] flex flex-col overflow-hidden"
     >
       {/* Header */}
       <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-              Search Telemetry
-            </h2>
-            {isSearching && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono bg-blue-500/15 text-blue-600 dark:text-blue-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
-                Searching
-              </span>
-            )}
-            {!isSearching && isViewingHistory && result && (
-              <span className="px-1.5 py-0.5 rounded-[2px] text-[10px] font-mono bg-[var(--surface-subtle)] text-[var(--text-muted)]">
-                Historical Snapshot
-              </span>
-            )}
-          </div>
-          <p className="text-[11px] text-[var(--text-muted)]">
-            Inside Gopher&apos;s Alpha-Beta, PVS, NMP, LMR &amp; Quiescence search
-          </p>
+        <div className="flex items-center gap-2 min-w-0">
+          <h2 className="text-xs font-semibold tracking-wide text-[var(--text-primary)]">
+            Search Telemetry
+          </h2>
+          {isSearching && (
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-[var(--accent)]/15 text-[var(--accent)]">
+              <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+              Searching
+            </span>
+          )}
+          {!isSearching && isViewingHistory && result && (
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-[var(--surface-subtle)] text-[var(--text-muted)]">
+              Historical Snapshot
+            </span>
+          )}
         </div>
 
         <button
           type="button"
           onClick={onTogglePvArrows}
-          className={`px-2.5 py-1 rounded-[2px] text-[11px] font-medium border transition-colors cursor-pointer ${
+          className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
             showPvArrows
-              ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--text-primary)]"
+              ? "border-[var(--accent)]/50 bg-[var(--accent)]/10 text-[var(--text-primary)]"
               : "border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
           }`}
         >
@@ -122,7 +113,7 @@ export function SearchTelemetry({
       </div>
 
       {/* Key Metrics Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)]/40">
+      <div className="grid grid-cols-3 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)]/35">
         <MetricCell
           label="Depth / Sel"
           value={
@@ -132,7 +123,7 @@ export function SearchTelemetry({
                 ? `${stats.max_depth} / ${stats.sel_depth}`
                 : "—"
           }
-          sub="nominal / quiescence"
+          sub="nominal / q"
         />
         <MetricCell
           label="Nodes"
@@ -143,10 +134,10 @@ export function SearchTelemetry({
                 ? formatCompact(stats.total_nodes)
                 : "—"
           }
-          sub={stats ? `${stats.q_node_pct.toFixed(0)}% quiescence` : "total visited"}
+          sub={stats ? `${stats.q_node_pct.toFixed(0)}% qsearch` : "visited"}
         />
         <MetricCell
-          label="Speed (NPS)"
+          label="Speed"
           value={
             isSearching && latestDepth
               ? formatCompact(latestDepth.nps)
@@ -154,25 +145,22 @@ export function SearchTelemetry({
                 ? formatCompact(stats.nps)
                 : "—"
           }
-          sub={stats ? `${stats.duration_ms} ms wall` : "nodes / sec"}
+          sub={stats ? `${stats.duration_ms} ms` : "nodes / sec"}
         />
         <MetricCell
-          label="Branching (b_eff)"
+          label="Branching"
           value={
             stats && stats.effective_branching_factor > 0
               ? stats.effective_branching_factor.toFixed(2)
               : "—"
           }
-          sub="raw chess ≈ 35.0"
+          sub="raw ≈ 35.0"
+          highlight
         />
         <MetricCell
           label="Threads"
           value={`${stats?.threads ?? configuredThreads}`}
-          sub={
-            (stats?.threads ?? configuredThreads) > 1
-              ? "Web Worker root-split"
-              : "Single WASM Worker"
-          }
+          sub={(stats?.threads ?? configuredThreads) > 1 ? "root-split" : "single"}
         />
       </div>
 
@@ -180,7 +168,7 @@ export function SearchTelemetry({
       <div
         role="tablist"
         aria-label="Search telemetry views"
-        className="flex border-b border-[var(--border-hairline)] px-3 pt-2 gap-1"
+        className="flex border-b border-[var(--border-hairline)] px-4 gap-5"
       >
         <TabButton
           active={tab === "pv"}
@@ -203,32 +191,31 @@ export function SearchTelemetry({
       </div>
 
       {/* Tab Content */}
-      <div className="p-4 space-y-4">
+      <div className="p-3.5 space-y-3">
         {!latestDepth && !stats ? (
-          <div className="py-10 text-center space-y-2">
-            <Activity className="w-6 h-6 mx-auto text-[var(--text-muted)] opacity-60" />
-            <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto">
-              Make a move or start an engine match to watch Gopher&apos;s iterative deepening,
-              Principal Variation flips, ply distribution, and alpha-beta pruning live.
+          <div className="py-8 text-center space-y-2">
+            <Activity className="w-5 h-5 mx-auto text-[var(--text-muted)] opacity-60" />
+            <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto leading-relaxed">
+              Play a move or step an engine match to inspect Gopher&apos;s iterative deepening,
+              Principal Variation flips, ply distribution, and alpha-beta pruning.
             </p>
           </div>
         ) : (
           <>
             {/* TAB 1: PRINCIPAL VARIATION & ITERATIVE DEEPENING */}
             {tab === "pv" && (
-              <div className="space-y-4">
-                {/* Highlighted Best PV Line */}
+              <div className="space-y-3.5">
                 {latestDepth && (
                   <div
-                    className="rounded-none border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/60 p-3 space-y-2"
+                    className="rounded-md bg-[var(--surface-subtle)]/75 px-3 py-2.5 space-y-1.5"
                     onMouseEnter={() => onHoverPv?.(latestDepth.pv)}
                     onMouseLeave={() => onHoverPv?.(null)}
                   >
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                        Principal Variation (Depth {latestDepth.depth})
+                      <span className="font-medium text-[var(--text-muted)]">
+                        Best Line · Depth {latestDepth.depth}
                       </span>
-                      <span className="font-mono font-semibold tabular-nums">
+                      <span className="font-mono font-semibold tabular-nums text-[var(--accent)]">
                         {formatScore(latestDepth.score_cp, latestDepth.is_mate, latestDepth.mate_in)}
                       </span>
                     </div>
@@ -236,10 +223,10 @@ export function SearchTelemetry({
                       {latestDepth.pv.map((mv, idx) => (
                         <span
                           key={`${mv}-${idx}`}
-                          className={`px-2 py-0.5 rounded-[2px] border ${
+                          className={`px-2 py-0.5 rounded-[5px] ${
                             idx === 0
-                              ? "border-[var(--accent)] bg-[var(--accent)]/15 font-semibold text-[var(--text-primary)]"
-                              : "border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--text-muted)]"
+                              ? "bg-[var(--accent)]/18 text-[var(--text-primary)] font-semibold ring-1 ring-[var(--accent)]/40"
+                              : "bg-[var(--surface-card)]/80 text-[var(--text-muted)]"
                           }`}
                         >
                           {idx + 1}. {mv}
@@ -250,18 +237,18 @@ export function SearchTelemetry({
                 )}
 
                 {/* Iterative Deepening Progression Table */}
-                <div className="overflow-x-auto thin-scroll">
+                <div className="overflow-x-auto max-h-[175px] overflow-y-auto thin-scroll">
                   <table className="w-full text-xs border-collapse font-mono tabular-nums">
                     <caption className="sr-only">
                       Iterative deepening principal variation progression by depth
                     </caption>
                     <thead>
                       <tr className="text-[10px] font-sans uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border-hairline)]">
-                        <th scope="col" className="py-1.5 px-2 text-left">Depth</th>
-                        <th scope="col" className="py-1.5 px-2 text-right">Score</th>
-                        <th scope="col" className="py-1.5 px-2 text-right">Nodes</th>
-                        <th scope="col" className="py-1.5 px-2 text-right">Time</th>
-                        <th scope="col" className="py-1.5 px-2 text-left">PV Line (hover to preview)</th>
+                        <th scope="col" className="py-1.5 px-2 text-left font-medium">Depth</th>
+                        <th scope="col" className="py-1.5 px-2 text-right font-medium">Score</th>
+                        <th scope="col" className="py-1.5 px-2 text-right font-medium">Nodes</th>
+                        <th scope="col" className="py-1.5 px-2 text-right font-medium">Time</th>
+                        <th scope="col" className="py-1.5 px-2 text-left font-medium">PV (hover to preview)</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -270,7 +257,7 @@ export function SearchTelemetry({
                           key={d.depth}
                           onMouseEnter={() => onHoverPv?.(d.pv)}
                           onMouseLeave={() => onHoverPv?.(null)}
-                          className="border-b border-[var(--border-hairline)]/40 last:border-0 hover:bg-[var(--surface-subtle)]/70 transition-colors"
+                          className="border-b border-[var(--border-hairline)]/45 last:border-0 hover:bg-[var(--surface-subtle)]/65 transition-colors"
                         >
                           <td className="py-1.5 px-2 whitespace-nowrap">
                             <span className="font-semibold">{d.depth}</span>
@@ -278,7 +265,7 @@ export function SearchTelemetry({
                             {d.pv_changed && (
                               <span
                                 title="Engine changed its best move at this depth"
-                                className="ml-1.5 px-1 py-0.5 rounded text-[9px] font-sans font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                                className="ml-1.5 px-1.5 py-0.5 rounded text-[9px] font-sans font-semibold bg-[var(--accent)]/18 text-[var(--accent)]"
                               >
                                 FLIP
                               </span>
@@ -293,11 +280,11 @@ export function SearchTelemetry({
                           <td className="py-1.5 px-2 text-right text-[var(--text-muted)] whitespace-nowrap">
                             {d.elapsed_ms}ms
                           </td>
-                          <td className="py-1.5 px-2 text-[11px] text-[var(--text-muted)] truncate max-w-[260px]">
+                          <td className="py-1.5 px-2 text-[11px] text-[var(--text-muted)] truncate max-w-[220px]">
                             <span className="text-[var(--text-primary)] font-semibold">
                               {d.pv[0] ?? d.best_move}
                             </span>{" "}
-                            {d.pv.slice(1, 7).join(" ")}
+                            {d.pv.slice(1, 6).join(" ")}
                           </td>
                         </tr>
                       ))}
@@ -306,11 +293,10 @@ export function SearchTelemetry({
                 </div>
 
                 <EducationalNote>
-                  <strong>Why search depth 1, 2, 3… instead of jumping straight to depth N?</strong>{" "}
-                  Each shallow pass fills the Transposition Table and killer moves so the next
-                  deeper pass searches the best move first — triggering early alpha-beta cutoffs.
-                  Rows marked <strong>FLIP</strong> show moments where looking one ply deeper
-                  refuted the previous best move.
+                  <strong>Iterative deepening</strong> searches depths 1, 2, 3… in order so each
+                  shallow pass seeds the Transposition Table and killer moves for the next ply.
+                  Rows marked <strong>FLIP</strong> show where looking deeper refuted the prior
+                  best move.
                 </EducationalNote>
               </div>
             )}
@@ -320,22 +306,28 @@ export function SearchTelemetry({
               <div className="space-y-4">
                 <figure className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                    <figcaption className="font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                      Nodes per Ply (Horizon at Ply {stats.max_depth})
+                    <figcaption className="font-medium text-[var(--text-muted)]">
+                      Nodes per Ply · Horizon at Ply {stats.max_depth}
                     </figcaption>
                     <div className="flex items-center gap-3 text-[11px]">
                       <span className="inline-flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-xs bg-[#3b82f6]" />
+                        <span
+                          className="w-2.5 h-2.5 rounded-xs"
+                          style={{ backgroundColor: "var(--accent)" }}
+                        />
                         Negamax ({formatCompact(stats.search_nodes)})
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-xs bg-[#d97706]" />
+                        <span
+                          className="w-2.5 h-2.5 rounded-xs"
+                          style={{ backgroundColor: "var(--accent-secondary)" }}
+                        />
                         Quiescence ({formatCompact(stats.q_nodes)})
                       </span>
                     </div>
                   </div>
 
-                  <div className="space-y-1 max-h-[260px] overflow-y-auto thin-scroll pr-1">
+                  <div className="space-y-1 max-h-[210px] overflow-y-auto thin-scroll pr-1">
                     {plyData.map((p) => {
                       const sPct = (p.search / maxPlyTotal) * 100;
                       const qPct = (p.qsearch / maxPlyTotal) * 100;
@@ -343,31 +335,35 @@ export function SearchTelemetry({
                       return (
                         <div key={p.ply} className="flex items-center gap-2 font-mono text-[11px]">
                           <span
-                            className={`w-12 shrink-0 text-right tabular-nums ${
-                              isHorizon
-                                ? "font-bold text-amber-600 dark:text-amber-400"
-                                : "text-[var(--text-muted)]"
+                            className={`w-11 shrink-0 text-right tabular-nums ${
+                              isHorizon ? "font-bold text-[var(--accent)]" : "text-[var(--text-muted)]"
                             }`}
                           >
                             ply {p.ply}
                           </span>
-                          <div className="flex-1 h-4 rounded-none bg-[var(--surface-subtle)] overflow-hidden flex">
+                          <div className="flex-1 h-3.5 rounded-[4px] bg-[var(--surface-subtle)] overflow-hidden flex">
                             {p.search > 0 && (
                               <div
-                                style={{ width: `${Math.max(1, sPct)}%` }}
-                                className="h-full bg-[#3b82f6] transition-[width] duration-300"
+                                style={{
+                                  width: `${Math.max(1, sPct)}%`,
+                                  backgroundColor: "var(--accent)",
+                                }}
+                                className="h-full transition-[width] duration-300"
                                 title={`Ply ${p.ply} Negamax: ${p.search.toLocaleString()}`}
                               />
                             )}
                             {p.qsearch > 0 && (
                               <div
-                                style={{ width: `${Math.max(1, qPct)}%` }}
-                                className="h-full bg-[#d97706] transition-[width] duration-300"
+                                style={{
+                                  width: `${Math.max(1, qPct)}%`,
+                                  backgroundColor: "var(--accent-secondary)",
+                                }}
+                                className="h-full transition-[width] duration-300"
                                 title={`Ply ${p.ply} Quiescence: ${p.qsearch.toLocaleString()}`}
                               />
                             )}
                           </div>
-                          <span className="w-16 shrink-0 text-right text-[var(--text-muted)] tabular-nums">
+                          <span className="w-14 shrink-0 text-right text-[var(--text-muted)] tabular-nums">
                             {formatCompact(p.total)}
                           </span>
                         </div>
@@ -380,14 +376,14 @@ export function SearchTelemetry({
                 {stats.worker_nodes && stats.worker_nodes.length > 0 && (
                   <div className="pt-3 border-t border-[var(--border-hairline)] space-y-2">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-semibold uppercase tracking-wider text-[var(--text-muted)] inline-flex items-center gap-1.5">
+                      <span className="font-medium text-[var(--text-muted)] inline-flex items-center gap-1.5">
                         <Cpu className="w-3.5 h-3.5" />
                         Browser Worker Load ({stats.worker_nodes.length}{" "}
                         {stats.worker_nodes.length === 1 ? "Thread" : "Threads"})
                       </span>
                       <span className="font-mono text-[var(--text-muted)]">
                         {result?.parallel_mode === "multi-worker-root-split"
-                          ? "Root-Split Web Workers"
+                          ? "Root-Split Workers"
                           : "Single WASM Worker"}
                       </span>
                     </div>
@@ -397,16 +393,16 @@ export function SearchTelemetry({
                         return (
                           <div
                             key={idx}
-                            className="rounded-none border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/50 px-2.5 py-1.5"
+                            className="rounded-md bg-[var(--surface-subtle)]/75 px-2.5 py-1.5"
                           >
                             <div className="flex items-center justify-between font-mono text-[11px]">
                               <span className="text-[var(--text-muted)]">W{idx}</span>
                               <span className="font-semibold tabular-nums">{formatCompact(wn)}</span>
                             </div>
-                            <div className="mt-1 h-1.5 rounded-none bg-[var(--border-hairline)] overflow-hidden">
+                            <div className="mt-1 h-1.5 rounded-full bg-[var(--border-hairline)] overflow-hidden">
                               <div
-                                style={{ width: `${share}%` }}
-                                className="h-full bg-[var(--accent)]"
+                                style={{ width: `${share}%`, backgroundColor: "var(--accent)" }}
+                                className="h-full rounded-full"
                               />
                             </div>
                           </div>
@@ -417,12 +413,9 @@ export function SearchTelemetry({
                 )}
 
                 <EducationalNote>
-                  <strong>Why do Quiescence nodes spike at ply {stats.max_depth}?</strong> Stopping
-                  evaluation abruptly at fixed depth creates the <em>horizon effect</em> (e.g.,
-                  capturing a pawn right before your queen is recaptured). Quiescence search
-                  continues examining captures and promotions until the board is tactically calm.
-                  In native Go, threads share a lock-free TT via Lazy SMP; in browser WASM, Gopher
-                  partitions root moves across parallel Web Workers.
+                  <strong>Horizon effect:</strong> Quiescence nodes spike at ply {stats.max_depth}{" "}
+                  because Gopher keeps resolving captures and promotions past nominal depth until
+                  the board is tactically quiet.
                 </EducationalNote>
               </div>
             )}
@@ -430,38 +423,38 @@ export function SearchTelemetry({
             {/* TAB 3: PRUNING, MOVE ORDERING & TRANSPOSITION TABLE */}
             {tab === "pruning" && stats && (
               <div className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Move Ordering & Alpha-Beta */}
-                  <div className="rounded-none border border-[var(--border-hairline)] p-3 space-y-2.5">
-                    <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  <div className="space-y-2.5">
+                    <h3 className="text-[11px] font-medium text-[var(--text-muted)]">
                       Alpha-Beta &amp; Move Ordering
                     </h3>
                     <BarStat
                       label="First-Move Beta Cutoffs"
                       value={`${stats.cutoffs.first_move_rate_pct.toFixed(1)}%`}
                       pct={stats.cutoffs.first_move_rate_pct}
-                      color="#10b981"
-                      detail={`${formatCompact(stats.cutoffs.first_move_cutoffs)} / ${formatCompact(stats.cutoffs.beta_cutoffs)}`}
+                      color="var(--accent)"
+                      detail={`${formatCompact(stats.cutoffs.first_move_cutoffs)} / ${formatCompact(stats.cutoffs.beta_cutoffs)} cutoffs`}
                     />
-                    <div className="grid grid-cols-2 gap-2 pt-1 font-mono text-[11px]">
+                    <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
                       <MiniKV label="Killer Cutoffs" value={formatCompact(stats.cutoffs.killer_cutoffs)} />
                       <MiniKV label="Q Stand-Pat" value={formatCompact(stats.cutoffs.stand_pat_cutoffs)} />
                     </div>
                   </div>
 
                   {/* Transposition Table */}
-                  <div className="rounded-none border border-[var(--border-hairline)] p-3 space-y-2.5">
-                    <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  <div className="space-y-2.5">
+                    <h3 className="text-[11px] font-medium text-[var(--text-muted)]">
                       Transposition Table (Zobrist)
                     </h3>
                     <BarStat
                       label="TT Hit Rate"
                       value={`${stats.tt.hit_rate_pct.toFixed(1)}%`}
                       pct={stats.tt.hit_rate_pct}
-                      color="#3b82f6"
+                      color="var(--accent-secondary)"
                       detail={`${formatCompact(stats.tt.hits)} / ${formatCompact(stats.tt.probes)} probes`}
                     />
-                    <div className="grid grid-cols-3 gap-1.5 pt-1 font-mono text-[11px]">
+                    <div className="grid grid-cols-3 gap-1.5 font-mono text-[11px]">
                       <MiniKV label="Exact" value={formatCompact(stats.tt.exact_hits)} />
                       <MiniKV label="Lower (β)" value={formatCompact(stats.tt.lower_hits)} />
                       <MiniKV label="Hashfull" value={`${(stats.tt.hashfull_permille / 10).toFixed(1)}%`} />
@@ -470,44 +463,42 @@ export function SearchTelemetry({
                 </div>
 
                 {/* Modern Speculative Pruning Counters */}
-                <div className="rounded-none border border-[var(--border-hairline)] p-3 space-y-2.5">
-                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                <div className="pt-3 border-t border-[var(--border-hairline)] space-y-2">
+                  <h3 className="text-[11px] font-medium text-[var(--text-muted)]">
                     Speculative Pruning &amp; Reductions
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
                     <MiniKV
                       label="Null-Move (NMP)"
                       value={formatCompact(stats.cutoffs.null_move_cutoffs)}
-                      hint="Free-move β cutoffs"
+                      hint="Free-move β"
                     />
                     <MiniKV
                       label="Rev. Futility"
                       value={formatCompact(stats.cutoffs.futility_cutoffs)}
-                      hint="Static near-leaf prunes"
+                      hint="Near-leaf prune"
                     />
                     <MiniKV
                       label="LMR Reduced"
                       value={formatCompact(stats.cutoffs.lmr_reductions)}
                       hint={
                         lmrSuccessPct !== null
-                          ? `${lmrSuccessPct.toFixed(1)}% confirmed (${stats.cutoffs.lmr_researches} re-searched)`
-                          : "Late quiet moves"
+                          ? `${lmrSuccessPct.toFixed(1)}% kept`
+                          : "Late quiets"
                       }
                     />
                     <MiniKV
-                      label="Aspiration Retry"
+                      label="Aspiration"
                       value={formatCompact(stats.cutoffs.aspiration_researches)}
-                      hint="Window widenings"
+                      hint="Re-searches"
                     />
                   </div>
                 </div>
 
                 <EducationalNote>
-                  <strong>How Gopher cuts branching factor from ~35 down to ~2:</strong> Good move
-                  ordering (TT move → MVV-LVA captures → Killer moves → History) causes immediate
-                  beta cutoffs. On top of that, <strong>Null-Move Pruning</strong> proves positions
-                  are winning even if you pass your turn, and <strong>LMR</strong> searches late
-                  quiet moves shallower, only re-searching at full depth when a move surprises alpha.
+                  Strong move ordering (TT → MVV-LVA → Killers → History) triggers immediate beta
+                  cutoffs, while <strong>Null-Move Pruning</strong> and <strong>LMR</strong> shrink
+                  the effective branching factor from ~35 down to ~2.
                 </EducationalNote>
               </div>
             )}
@@ -518,13 +509,27 @@ export function SearchTelemetry({
   );
 }
 
-function MetricCell({ label, value, sub }: { label: string; value: string; sub: string }) {
+function MetricCell({
+  label,
+  value,
+  sub,
+  highlight,
+}: {
+  label: string;
+  value: string;
+  sub: string;
+  highlight?: boolean;
+}) {
   return (
-    <div className="px-3 py-2.5">
-      <div className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-        {label}
+    <div className="px-3 py-2">
+      <div className="text-[10px] font-medium text-[var(--text-muted)]">{label}</div>
+      <div
+        className={`font-mono text-sm font-semibold tabular-nums mt-0.5 ${
+          highlight ? "text-[var(--accent)]" : ""
+        }`}
+      >
+        {value}
       </div>
-      <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">{value}</div>
       <div className="text-[10px] text-[var(--text-muted)] truncate">{sub}</div>
     </div>
   );
@@ -547,7 +552,7 @@ function TabButton({
       role="tab"
       aria-selected={active}
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 transition-colors cursor-pointer ${
+      className={`inline-flex items-center gap-1.5 py-2.5 text-xs font-medium border-b-2 transition-colors cursor-pointer ${
         active
           ? "border-[var(--accent)] text-[var(--text-primary)]"
           : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -578,10 +583,10 @@ function BarStat({
         <span className="text-xs text-[var(--text-primary)]">{label}</span>
         <span className="font-mono text-xs font-semibold tabular-nums">{value}</span>
       </div>
-      <div className="h-2 rounded-none bg-[var(--surface-subtle)] overflow-hidden">
+      <div className="h-2 rounded-full bg-[var(--surface-subtle)] overflow-hidden">
         <div
           style={{ width: `${Math.min(100, Math.max(0, pct))}%`, backgroundColor: color }}
-          className="h-full rounded-none transition-[width] duration-300"
+          className="h-full rounded-full transition-[width] duration-300"
         />
       </div>
       <div className="font-mono text-[10px] text-[var(--text-muted)]">{detail}</div>
@@ -591,7 +596,7 @@ function BarStat({
 
 function MiniKV({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-none bg-[var(--surface-subtle)]/60 px-2.5 py-1.5">
+    <div className="rounded-md bg-[var(--surface-subtle)]/75 px-2.5 py-1.5">
       <div className="font-sans text-[10px] text-[var(--text-muted)]">{label}</div>
       <div className="font-mono text-xs font-semibold tabular-nums mt-0.5">{value}</div>
       {hint && <div className="font-sans text-[10px] text-[var(--text-muted)] truncate">{hint}</div>}
@@ -603,7 +608,7 @@ function EducationalNote({ children }: { children: React.ReactNode }) {
   const [dismissed, setDismissed] = useState(false);
   if (dismissed) return null;
   return (
-    <div className="flex items-start gap-2 rounded-none border border-[var(--border-hairline)] bg-[var(--surface-subtle)]/50 px-3 py-2.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+    <div className="flex items-start gap-2 rounded-md bg-[var(--surface-subtle)]/55 px-3 py-2 text-[11px] leading-relaxed text-[var(--text-muted)]">
       <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent)]" />
       <p className="flex-1">{children}</p>
       <button

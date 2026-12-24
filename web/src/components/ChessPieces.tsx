@@ -15,9 +15,9 @@ interface PieceProps {
  */
 export function ChessPieceSvg({ color, type, className = "w-full h-full" }: PieceProps) {
   const isWhite = color === "w";
-  const fill = isWhite ? "#f8fafc" : "#15181e";
-  const stroke = isWhite ? "#1c1f24" : "var(--piece-black-stroke, #111317)";
-  const detailStroke = isWhite ? "#1c1f24" : "#cbd5e1";
+  const fill = isWhite ? "#fbf8f1" : "#191612";
+  const stroke = isWhite ? "#211c16" : "var(--piece-black-stroke, #181410)";
+  const detailStroke = isWhite ? "#211c16" : "#d8cebe";
 
   switch (type) {
     case "p":
